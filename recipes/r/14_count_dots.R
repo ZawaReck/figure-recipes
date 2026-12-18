@@ -1,14 +1,14 @@
 # 小さな整数の回数：同じ値は中央揃えの決まった配置で横に並べ、
 # 縦には動かさない（2.1 のように、ありえない値に見えてしまう）。
 # データ：data/counts.csv（participant, condition, count）。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
 ORDER <- c("A", "B", "C"); STEP <- 0.07
-d <- read.csv(file.path(FR_DATA, "counts.csv")) |>
+d <- fr_read_data("counts.csv") |>
   mutate(condition = factor(condition, ORDER)) |>
   group_by(condition, count) |>
   mutate(x = as.integer(condition) + (row_number() - 1 - (n() - 1) / 2) * STEP) |>

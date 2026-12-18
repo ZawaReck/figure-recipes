@@ -17,10 +17,9 @@
 - 凡例は上に 1 行で置き、ラベルは両端と中点にだけつける。
 """
 import numpy as np
-import pandas as pd
 from matplotlib.patches import Patch
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ITEMS = ["Q1", "Q2", "Q3", "Q4", "Q5"]
 CONDS = ["A", "B", "C"]
@@ -44,7 +43,7 @@ def legend(fig, ax, pal, lang):
 
 def draw(lang, centred):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "likert.csv")
+    df = fs.read_data("likert.csv")
     tab = shares(df)
     pal = fs.palette("likert7")
     rows = [(i, c) for i in ITEMS for c in CONDS]

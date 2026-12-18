@@ -1,0 +1,23 @@
+Package: figrecipes
+Type: Package
+Title: Paper-Quality Statistical Figures with Japanese and English Labels
+Version: 0.1.0
+Authors@R: person("ZawaReck", role = c("aut", "cre"), email = "131427922+ZawaReck@users.noreply.github.com")
+Description: 論文用の統計グラフを ggplot2 で作るためのテーマ・パレット・日英ラベルと、
+    レシピをプロジェクトにコピーする関数、パレットの色覚多様性チェック（CVD の模擬と
+    CIEDE2000）を提供する。A ggplot2 theme, palettes and Japanese/English labels for
+    paper figures, recipe templates to copy into a project, and a colour-vision check.
+License: MIT + file LICENSE
+URL: https://github.com/ZawaReck/figure-recipes
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    ggplot2 (>= 3.5),
+    dplyr,
+    rlang,
+    scales,
+    grDevices,
+    stats,
+    utils
+Suggests:
+    colorspace

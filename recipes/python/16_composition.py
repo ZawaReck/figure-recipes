@@ -5,10 +5,9 @@
 - 条件ごとに 1 本の棒。区画はカテゴリの固定順に並べ、「その他」は最後に灰色で置く。
 - 十分な幅のある区画には割合を書き、各棒の下に n を書く。
 """
-import pandas as pd
 from matplotlib.patches import Patch
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["A", "B", "C"]
 CATS = ["cat1", "cat2", "cat3", "other"]
@@ -16,7 +15,7 @@ CATS = ["cat1", "cat2", "cat3", "other"]
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "choices.csv")
+    df = fs.read_data("choices.csv")
     tab = (df.groupby("condition")["choice"].value_counts(normalize=True).unstack(fill_value=0)
              .reindex(index=ORDER, columns=CATS, fill_value=0) * 100)
     ok = fs.palette("okabe_ito")

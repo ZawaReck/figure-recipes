@@ -12,12 +12,12 @@ in this order, and the chart mostly follows:
 3. **Who contributes to which group?** (the same people in every condition =
    *within*; different people = *between*)
 
-`tools/suggest_chart.py` applies the rules below to a CSV and prints the
+`figrecipes suggest` applies the rules below to a CSV and prints the
 recipe with its reasons:
 
 ```bash
-python tools/suggest_chart.py data/within_subject.csv --y score --x condition --lang en
-python tools/suggest_chart.py my.csv --y rt --x cond --id subj --lang en
+figrecipes suggest data/within_subject.csv --y score --x condition --lang en
+figrecipes suggest my.csv --y rt --x cond --id subj --lang en
 ```
 
 It is a first guess. Read its reasons, and override it when the question

@@ -9,9 +9,8 @@
 - 短い黒線が中央値、白い菱形が平均を示す。
 """
 import numpy as np
-import pandas as pd
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["A", "B", "C"]
 STEP = 0.07
@@ -19,7 +18,7 @@ STEP = 0.07
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "counts.csv")
+    df = fs.read_data("counts.csv")
     pal = fs.palette("cat4")[1:]
     fig, ax = fs.plt.subplots(figsize=(fs.COL_W * 0.6, 2.1))
     fs.grid_y(ax)

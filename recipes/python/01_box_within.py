@@ -15,16 +15,15 @@
   自分の統計解析の出力から持ってくる。
 """
 import numpy as np
-import pandas as pd
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["A", "B", "C", "D"]          # カテゴリの順序は 1 つの定数にまとめる
 
 
 def draw(lang: str) -> None:
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "within_subject.csv")
+    df = fs.read_data("within_subject.csv")
     pal = fs.palette("cat4")              # 点
     fill = fs.palette("cat4_light")       # 箱: 別途チェック済みの淡色セット
     x_of = {c: i for i, c in enumerate(ORDER)}

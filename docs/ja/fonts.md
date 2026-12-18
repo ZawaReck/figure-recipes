@@ -12,7 +12,7 @@
 | Linux | Noto Sans CJK JP（`fonts-noto-cjk`）または IPAex ゴシック | Liberation Sans / DejaVu Sans |
 | Windows | 游ゴシック / BIZ UDP ゴシック | Arial |
 
-Python は、`recipes/python/figstyle.py` の `JA_FONTS` / `EN_FONTS` のうち、最初に見つかったものを使います。R は `recipes/r/theme.R` の `fr_font()` で選び、`options(figrecipes.font_ja = "IPAexGothic")` で上書きできます。
+Python は、`figrecipes.style`（`src/figrecipes/style.py`）の `JA_FONTS` / `EN_FONTS` のうち、最初に見つかったものを使います。R は R パッケージ（`r/figrecipes/R/style.R`）の `fr_font()` で選び、`options(figrecipes.font_ja = "IPAexGothic")` で上書きできます。
 
 図にはゴシック体を使います。明朝体の細い横画は、小さい文字だと印刷やプロジェクタでかすれます。
 
@@ -30,7 +30,7 @@ plt.rcParams.update({
 })
 ```
 
-- macOS では、`/System/Library/Fonts` の `.ttc` が matplotlib に登録されないことがあります。`figstyle.py` は `font_manager.fontManager.addfont()` で明示的に登録しています。新しく入れたフォントが見つからないときは、フォントキャッシュ（`~/.matplotlib/fontlist-*.json`）を削除してから実行し直してください。
+- macOS では、`/System/Library/Fonts` の `.ttc` が matplotlib に登録されないことがあります。`figrecipes.style` は `font_manager.fontManager.addfont()` で明示的に登録しています。新しく入れたフォントが見つからないときは、フォントキャッシュ（`~/.matplotlib/fontlist-*.json`）を削除してから実行し直してください。
 - W3 のファイルを読むと「Failed to find font weight normal」というメッセージが出ますが、無害です。`matplotlib.font_manager` と `fontTools` のログレベルを上げて抑えています。
 
 ## R / ggplot2
@@ -64,7 +64,7 @@ ggsave("fig.png", p, device = "png", type = "cairo", dpi = 200, ...)
 ## PDF の確認
 
 ```bash
-pdffonts out/ja/python/01_box_within.pdf
+pdffonts out/python/ja/01_box_within.pdf
 ```
 
 すべてのフォントで `emb` が `yes` であり、`Type 3` が 1 つもないことを確かめます。ヒラギノは OpenType（CFF）のフォントなので、`CID Type 0C` と表示されますが、それで問題ありません。

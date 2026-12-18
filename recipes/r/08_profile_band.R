@@ -1,14 +1,14 @@
 # 95% CI の帯つき折れ線：全参加者を共通のグリッドに補間してから平均する。
 # データ：data/timeseries.csv（participant, condition, time_s, value）。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
 grid <- seq(0, 10, length.out = 201)
 MIN_SHARE <- 0.3
-d <- read.csv(file.path(FR_DATA, "timeseries.csv"))
+d <- fr_read_data("timeseries.csv")
 
 g <- d |>
   group_by(condition, participant) |>

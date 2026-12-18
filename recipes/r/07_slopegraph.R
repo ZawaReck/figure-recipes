@@ -1,12 +1,12 @@
 # スロープグラフ：参加者ごとに灰色の線を 1 本、平均は色つきで、平均の変化量をラベルで示す。
 # データ：data/pre_post.csv（participant, time, value）。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
-d <- read.csv(file.path(FR_DATA, "pre_post.csv")) |>
+d <- fr_read_data("pre_post.csv") |>
   mutate(time = factor(time, levels = c("pre", "post")))
 m <- d |> group_by(time) |> summarise(value = mean(value))
 delta <- diff(m$value)

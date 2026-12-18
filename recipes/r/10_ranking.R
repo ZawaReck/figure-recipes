@@ -1,12 +1,12 @@
 # 順位：各選択肢を各順位に置いた参加者の人数（1 位が左）。
 # データ：data/ranking.csv（participant, option, rank）。選択肢は平均順位で並べる。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
-d <- read.csv(file.path(FR_DATA, "ranking.csv"))
+d <- fr_read_data("ranking.csv")
 k <- length(unique(d$option))
 bad <- d |> group_by(participant) |> summarise(ok = identical(sort(rank), seq_len(k))) |> filter(!ok)
 if (nrow(bad)) warning("dropping non-permutation rankings: ", paste(bad$participant, collapse = ", "))

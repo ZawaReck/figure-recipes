@@ -9,9 +9,8 @@
 - 色だけでなく線種も変える。
 """
 import numpy as np
-import pandas as pd
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["G1", "G2", "G3"]
 STYLES = ["-", (0, (4, 1.5)), (0, (1.2, 1.2))]
@@ -19,7 +18,7 @@ STYLES = ["-", (0, (4, 1.5)), (0, (1.2, 1.2))]
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "between_groups.csv")
+    df = fs.read_data("between_groups.csv")
     ok = fs.palette("okabe_ito")
     pal = [ok[4], ok[0], ok[2]]
     edges = np.histogram_bin_edges(df.time_ms, bins="fd")

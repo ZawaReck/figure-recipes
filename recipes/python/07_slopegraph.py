@@ -5,14 +5,13 @@
 - 変化が人によらず一貫しているかを示せる。これは 2 つの箱では示せない。
 - 個人の線は灰色、平均の線は太く色つきにし、その横に平均の変化量を書く。
 """
-import pandas as pd
 
-import figstyle as fs
+from figrecipes import style as fs
 
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "pre_post.csv")
+    df = fs.read_data("pre_post.csv")
     w = df.pivot(index="participant", columns="time", values="value")[["pre", "post"]]
     col = fs.palette("contrast2")[0]
     fig, ax = fs.plt.subplots(figsize=(fs.COL_W * 0.5, 2.1))

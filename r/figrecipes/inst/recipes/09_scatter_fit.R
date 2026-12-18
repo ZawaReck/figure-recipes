@@ -1,0 +1,25 @@
+# 群ごとの回帰直線と 95% CI つき散布図。色だけでなくマーカーの形も変える。
+# データ：data/scatter.csv（participant, group, x, y）。
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
+})
+
+d <- fr_read_data("scatter.csv")
+st <- d |> group_by(group) |> summarise(r = cor(x, y), n = n())
+
+for (lang in fr_langs()) {
+  lab <- sprintf("%s (r = %.2f, n = %d)", fr_t(st$group, lang), st$r, st$n)
+  pal <- setNames(fr_palette("contrast2"), st$group)
+  p <- ggplot(d, aes(x, y, colour = group, fill = group, shape = group)) +
+    geom_smooth(method = "lm", formula = y ~ x, linewidth = 0.5) +       # データのある範囲だけ
+    geom_point(size = 1.2, colour = "black", stroke = 0.2) +
+    scale_colour_manual(values = pal, labels = lab, name = NULL) +
+    scale_fill_manual(values = pal, labels = lab, name = NULL) +
+    scale_shape_manual(values = c(21, 24), labels = lab, name = NULL) +
+    guides(colour = guide_legend(ncol = 1)) +
+    labs(x = fr_t("x", lang), y = fr_t("y", lang)) +
+    theme_fr(lang)
+  fr_save(p, "09_scatter_fit", lang, FR_COL_MM * 0.75, 62)
+}

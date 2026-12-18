@@ -7,9 +7,8 @@
 - r と n は図中に自由に置くテキストではなく、凡例のラベルに入れる。
 """
 import numpy as np
-import pandas as pd
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["G1", "G2"]
 MARKERS = ["o", "^"]
@@ -30,7 +29,7 @@ def fit_ci(x, y, xs):
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "scatter.csv")
+    df = fs.read_data("scatter.csv")
     pal = fs.palette("contrast2")
     fig, ax = fs.plt.subplots(figsize=(fs.COL_W * 0.7, 2.3))
     fs.grid_y(ax)

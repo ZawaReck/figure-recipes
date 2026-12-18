@@ -1,0 +1,68 @@
+key,en,ja
+A,Condition A,条件 A
+B,Condition B,条件 B
+C,Condition C,条件 C
+D,Condition D,条件 D
+cond_short_A,A,A
+condition,Condition,条件
+group,Group,群
+G1,Group 1,群 1
+G2,Group 2,群 2
+G3,Group 3,群 3
+score,Score,得点
+time_ms,Response time (ms),反応時間（ms）
+value,Value,値
+factor_a,Factor A,要因 A
+factor_b,Factor B,要因 B
+low,Low,低
+mid,Middle,中
+high,High,高
+X,Level X,水準 X
+Y,Level Y,水準 Y
+Q1,Item 1,項目 1
+Q2,Item 2,項目 2
+Q3,Item 3,項目 3
+Q4,Item 4,項目 4
+Q5,Item 5,項目 5
+likert_1,1 Strongly disagree,1 全くそう思わない
+likert_4,4 Neutral,4 どちらともいえない
+likert_7,7 Strongly agree,7 とてもそう思う
+n_participants,Number of participants,人数
+share_pct,Share of responses (%),回答の割合（%）
+accuracy,Accuracy (%),正答率（%）
+pre,Before,前
+post,After,後
+time_s,Time (s),時間（s）
+x,Measure X,指標 X
+y,Measure Y,指標 Y
+rank,Rank,順位
+rank_1,1st,1 位
+rank_2,2nd,2 位
+rank_3,3rd,3 位
+rank_4,4th,4 位
+state1,State 1,状態 1
+state2,State 2,状態 2
+state3,State 3,状態 3
+participant,Participant,参加者
+delta,Change from reference,基準からの変化
+m1,Measure 1,指標 1
+m2,Measure 2,指標 2
+m3,Measure 3,指標 3
+m4,Measure 4,指標 4
+m5,Measure 5,指標 5
+m6,Measure 6,指標 6
+corr_r,Correlation (r),相関係数（r）
+count,Count per session,1 セッションあたりの回数
+choice,Answer,回答
+cat1,Category 1,カテゴリ 1
+cat2,Category 2,カテゴリ 2
+cat3,Category 3,カテゴリ 3
+other,Other,その他
+density,Density,密度
+n_eq,n = {n},n = {n}
+mean,Mean,平均
+median,Median,中央値
+ci95,95% CI,95% 信頼区間
+band_10_90,10th-90th percentile,10–90 パーセンタイル
+fit,Linear fit,回帰直線
+share_group_pct,Share of the group (%),群内の割合（%）

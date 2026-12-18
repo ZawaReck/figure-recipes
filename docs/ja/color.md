@@ -7,11 +7,13 @@
 ## パレットを検査する
 
 ```bash
-python tools/colorcheck.py                       # style/palettes.csv の全パレット
-python tools/colorcheck.py cat4                  # パレットを 1 つ指定
-python tools/colorcheck.py "#E69F00,#56B4E9,#009E73"   # 任意の色
-python tools/colorcheck.py cat4 --preview cat4.png     # 色覚の型ごとの見え方を画像に出力
+figrecipes check-colors                         # 全パレット（同梱＋自分の style/palettes.csv）
+figrecipes check-colors cat4                    # パレットを 1 つ指定
+figrecipes check-colors "#E69F00,#56B4E9,#009E73"   # 任意の色
+figrecipes check-colors cat4 --preview cat4.png     # 色覚の型ごとの見え方を画像に出力
 ```
+
+R では同じ計算を `fr_check_colors("cat4")`、`fr_check_colors(c("#E69F00", "#56B4E9"))` で行えます（プレビュー画像は Python 版のみ）。
 
 スクリプトは、パレットごとに次の 4 つを調べます。
 
@@ -32,7 +34,7 @@ python tools/colorcheck.py cat4 --preview cat4.png     # 色覚の型ごとの�
 
 ## このリポジトリのパレット
 
-`style/palettes.csv` が、Python と R に共通する唯一の定義です。下の表は `tools/colorcheck.py` の出力で、全ての組の ΔE₀₀ の最小値を示します。
+`style/palettes.csv` が、Python と R に共通する唯一の定義です。下の表は `figrecipes check-colors`（R では `fr_check_colors()`）の出力で、全ての組の ΔE₀₀ の最小値を示します。
 
 | パレット | 型 | 色数 | 通常 | P 型 | D 型 | T 型 | 判定 |
 |---|---|---|---|---|---|---|---|

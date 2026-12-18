@@ -1,14 +1,14 @@
 # 小さな多数パネル：参加者ごとに 1 パネル、条件をまたいだ値を示す。
 # データ：data/within_subject.csv。y 軸を自由にすると一人ひとりのパターンが見える。
 # その場合はキャプションに「パネルごとに範囲が異なる」と書く。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
 ORDER <- c("A", "B", "C", "D")
-d <- read.csv(file.path(FR_DATA, "within_subject.csv")) |>
+d <- fr_read_data("within_subject.csv") |>
   mutate(condition = factor(condition, ORDER)) |>
   filter(participant %in% sprintf("P%02d", 1:12))
 

@@ -9,15 +9,14 @@
 """
 import warnings
 
-import pandas as pd
 from matplotlib.patches import Patch
 
-import figstyle as fs
+from figrecipes import style as fs
 
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "ranking.csv")
+    df = fs.read_data("ranking.csv")
     k = df.option.nunique()
     bad = df.groupby("participant")["rank"].apply(lambda r: sorted(r) != list(range(1, k + 1)))
     if bad.any():

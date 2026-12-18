@@ -1,0 +1,27 @@
+# 交互作用プロット：平均と参加者内 CI を水準ごとに 1 本の線で示す。
+# データ：data/two_factor_within.csv。白抜きと塗りつぶしのマーカーで、グレースケールでも水準を区別できる。
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
+})
+
+A <- c("low", "mid", "high"); B <- c("X", "Y")
+d <- fr_read_data("two_factor_within.csv")
+s <- fr_within_ci(d, "participant", c("factor_a", "factor_b"), "value") |>
+  mutate(factor_a = factor(factor_a, A), factor_b = factor(factor_b, B))
+
+for (lang in fr_langs()) {
+  dodge <- position_dodge(width = 0.12)
+  p <- ggplot(s, aes(factor_a, mean, colour = factor_b, group = factor_b)) +
+    geom_line(position = dodge, linewidth = 0.5) +
+    geom_errorbar(aes(ymin = lo, ymax = hi), position = dodge, width = 0, linewidth = 0.35) +
+    geom_point(aes(shape = factor_b), position = dodge, size = 1.6, fill = "white", stroke = 0.5) +
+    scale_colour_manual(values = fr_palette("contrast2"), labels = fr_t(B, lang),
+                        name = fr_t("factor_b", lang)) +
+    scale_shape_manual(values = c(21, 15), labels = fr_t(B, lang), name = fr_t("factor_b", lang)) +
+    scale_x_discrete(labels = fr_t(A, lang)) +
+    labs(x = fr_t("factor_a", lang), y = fr_t("value", lang)) +
+    theme_fr(lang)
+  fr_save(p, "04_interaction", lang, FR_COL_MM * 0.75, 55)
+}

@@ -16,9 +16,8 @@
 import warnings
 
 import numpy as np
-import pandas as pd
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["A", "B"]
 STYLES = ["-", (0, (4, 1.5))]
@@ -37,7 +36,7 @@ def grid_values(d, grid):
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "timeseries.csv")
+    df = fs.read_data("timeseries.csv")
     grid = np.linspace(0, 10, 201)
     pal = fs.palette("contrast2")
     fig, ax = fs.plt.subplots(figsize=(fs.COL_W, 1.9))

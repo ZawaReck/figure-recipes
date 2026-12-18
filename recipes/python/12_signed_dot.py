@@ -8,16 +8,15 @@
 - 個々の値は平均の横に淡く描く。
 """
 import numpy as np
-import pandas as pd
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["B", "C", "D"]
 
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "signed_change.csv")
+    df = fs.read_data("signed_change.csv")
     pal = fs.palette("cat4")[1:]
     fig, ax = fs.plt.subplots(figsize=(fs.COL_W * 0.6, 2.0))
     fs.grid_y(ax)

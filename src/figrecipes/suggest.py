@@ -1,14 +1,13 @@
-#!/usr/bin/env python3
 """CSV ファイルの形からレシピを提案する。
 
 指定した列（指定がなければ推測した列）を見て、測定値の種類と計画を分類し、
 推奨するレシピ、代案、その理由を表示する。判定規則は docs/<lang>/choosing-a-chart.md に
 書いたものと同じ。このスクリプトの結果は最初の見当であって決定ではない。理由を読むこと。
 
-    python tools/suggest_chart.py data/within_subject.csv --y score --x condition
-    python tools/suggest_chart.py my.csv --y rt --x cond --id subj --lang en
-    python tools/suggest_chart.py data/multi_measure.csv          # --y なし：wide 形式の表
-    python tools/suggest_chart.py data/events.csv --start start_s --end end_s
+    figrecipes suggest my.csv --y score --x condition
+    figrecipes suggest my.csv --y rt --x cond --id subj --lang en
+    figrecipes suggest my.csv                                # --y なし：wide 形式の表
+    figrecipes suggest my.csv --start start_s --end end_s
 """
 from __future__ import annotations
 
@@ -202,7 +201,8 @@ def suggest(df: pd.DataFrame, y: str | None, xs: list[str], id_col: str | None,
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(prog="figrecipes suggest", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("csv")
     ap.add_argument("--y", help="測定値の列（1 列）")
     ap.add_argument("--x", nargs="*", default=[], help="群分け・説明変数の列")
@@ -227,6 +227,9 @@ def main(argv=None) -> int:
     if id_col is None:
         print("  - " + ("参加者 ID の列が見つからない：参加者内か参加者間かは判定していない（--id で指定）"
                         if j else "no participant id column found: within/between not checked (use --id)"))
+    num = s.best
+    print(("手元にコピー: " if j else "Copy it: ") + f"figrecipes add {num}"
+          + f'    (R: figrecipes::fr_add_recipe("{num}"))')
     return 0
 
 

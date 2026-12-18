@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "figrecipes"
+dynamic = ["version"]
+description = "論文用の統計グラフを matplotlib で作るレシピ集（日本語・英語、色覚多様性チェック付き）"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ZawaReck" }]
+requires-python = ">=3.9"
+dependencies = [
+    "matplotlib>=3.8",
+    "numpy>=1.24",
+    "pandas>=2.0",
+]
+keywords = ["matplotlib", "visualization", "colorblind", "japanese", "figures"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: Matplotlib",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Natural Language :: Japanese",
+    "Natural Language :: English",
+]
+
+[project.optional-dependencies]
+# t 分布の正確な分位点に使う。なければ正規近似（1.96）になる
+stats = ["scipy>=1.10"]
+
+[project.urls]
+Homepage = "https://github.com/ZawaReck/figure-recipes"
+
+[project.scripts]
+figrecipes = "figrecipes.cli:main"
+
+[tool.hatch.version]
+path = "src/figrecipes/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/figrecipes"]
+
+# リポジトリの style/、data/、recipes/python/ が正本。複製は持たず、ビルド時に取り込む
+[tool.hatch.build.targets.wheel.force-include]
+"style" = "figrecipes/_assets/style"
+"data" = "figrecipes/_assets/data"
+"recipes/python" = "figrecipes/_assets/recipes"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/", "style/", "data/*.csv", "recipes/python/", "README.md", "LICENSE", "pyproject.toml"]

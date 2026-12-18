@@ -1,0 +1,60 @@
+palette,kind,index,hex,note
+okabe_ito,qualitative,1,#E69F00,orange
+okabe_ito,qualitative,2,#56B4E9,sky blue
+okabe_ito,qualitative,3,#009E73,bluish green
+okabe_ito,qualitative,4,#F0E442,yellow
+okabe_ito,qualitative,5,#0072B2,blue
+okabe_ito,qualitative,6,#D55E00,vermillion
+okabe_ito,qualitative,7,#CC79A7,reddish purple
+okabe_ito,qualitative,8,#000000,black
+cat4,qualitative,1,#666666,grey (reference level); points and lines
+cat4,qualitative,2,#E69F00,orange
+cat4,qualitative,3,#0072B2,blue
+cat4,qualitative,4,#009E73,green
+cat4_light,qualitative,1,#DDDDDD,grey; fills (boxes / bars) with a black outline
+cat4_light,qualitative,2,#F0B27A,light orange
+cat4_light,qualitative,3,#7FB3E0,light blue
+cat4_light,qualitative,4,#2E8B6E,green (kept dark on purpose: a light green collides with light blue under deutan)
+okabe_ito4,qualitative,1,#999999,grey (reference level)
+okabe_ito4,qualitative,2,#CC79A7,reddish purple
+okabe_ito4,qualitative,3,#56B4E9,sky blue
+okabe_ito4,qualitative,4,#009E73,bluish green
+fourtone_dark,qualitative,1,#636363,grey
+fourtone_dark,qualitative,2,#C23179,magenta
+fourtone_dark,qualitative,3,#225EA8,blue
+fourtone_dark,qualitative,4,#238B45,green
+fourtone_light,qualitative,1,#BDBDBD,grey
+fourtone_light,qualitative,2,#FFADE4,magenta
+fourtone_light,qualitative,3,#6FC9D3,blue
+fourtone_light,qualitative,4,#A1DAB4,green
+pastel4,qualitative,1,#D1D1D1,grey; draw with black outline
+pastel4,qualitative,2,#F2ADD6,pink; draw with black outline
+pastel4,qualitative,3,#82CED8,cyan; draw with black outline
+pastel4,qualitative,4,#A7DDBA,green; draw with black outline
+contrast2,qualitative,1,#225EA8,blue
+contrast2,qualitative,2,#C23179,magenta
+dark2_6,qualitative,1,#1B9E77,ColorBrewer Dark2
+dark2_6,qualitative,2,#D95F02,ColorBrewer Dark2
+dark2_6,qualitative,3,#7570B3,ColorBrewer Dark2
+dark2_6,qualitative,4,#E6AB02,ColorBrewer Dark2
+dark2_6,qualitative,5,#E7298A,ColorBrewer Dark2
+dark2_6,qualitative,6,#66A61E,ColorBrewer Dark2
+likert7,diverging,1,#B2182B,strongly disagree
+likert7,diverging,2,#E58268,
+likert7,diverging,3,#FAD1BF,
+likert7,diverging,4,#F2F2F2,neutral
+likert7,diverging,5,#CBE1EE,
+likert7,diverging,6,#6FA8CD,
+likert7,diverging,7,#2166AC,strongly agree
+likert5,diverging,1,#B2182B,strongly disagree
+likert5,diverging,2,#F4A582,
+likert5,diverging,3,#F2F2F2,neutral
+likert5,diverging,4,#92C5DE,
+likert5,diverging,5,#2166AC,strongly agree
+rank4,diverging,1,#238B45,rank 1 (best)
+rank4,diverging,2,#A1DAB4,
+rank4,diverging,3,#DFC27D,
+rank4,diverging,4,#A6611A,rank 4 (worst)
+seq3_green,sequential,1,#E5F5E0,low
+seq3_green,sequential,2,#5AAE61,
+seq3_green,sequential,3,#00441B,high

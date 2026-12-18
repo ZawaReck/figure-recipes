@@ -1,13 +1,13 @@
 # 参加者ごとの区間のタイムライン（geom_rect）。よく出る状態は灰色にし、
 # 少ない状態に色相を割り当てる。枠線で隣り合う区間を区別する。
 # データ：data/events.csv（participant, state, start_s, end_s）。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
-d <- read.csv(file.path(FR_DATA, "events.csv"))
+d <- fr_read_data("events.csv")
 people <- sort(unique(d$participant))
 d <- d |> mutate(y = match(participant, rev(people)))
 

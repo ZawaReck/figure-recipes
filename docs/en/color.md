@@ -10,13 +10,14 @@ all three, and never let colour be the only way to tell things apart.
 ## Checking a palette
 
 ```bash
-python tools/colorcheck.py                       # every palette in style/palettes.csv
-python tools/colorcheck.py cat4                  # one palette
-python tools/colorcheck.py "#E69F00,#56B4E9,#009E73"   # your own colours
-python tools/colorcheck.py cat4 --preview cat4.png     # swatches as each vision type sees them
+figrecipes check-colors                         # every palette (bundled + your style/palettes.csv)
+figrecipes check-colors cat4                    # one palette
+figrecipes check-colors "#E69F00,#56B4E9,#009E73"   # your own colours
+figrecipes check-colors cat4 --preview cat4.png     # swatches as each vision type sees them
 ```
 
 The report is in Japanese by default; add `--lang en` for English.
+In R the same check is `fr_check_colors("cat4", lang = "en")` (the preview image is Python only).
 
 For each palette the script:
 
@@ -52,7 +53,7 @@ the deficiency type, and look for flagged pairs.
 ## Palettes in this repository
 
 `style/palettes.csv` is the single source for both Python and R. The table
-is the output of `tools/colorcheck.py` (minimum ΔE₀₀ over all pairs).
+is the output of `figrecipes check-colors` (minimum ΔE₀₀ over all pairs; `fr_check_colors()` in R gives the same numbers).
 
 | palette | kind | n | normal | protan | deutan | tritan | result |
 |---|---|---|---|---|---|---|---|

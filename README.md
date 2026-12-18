@@ -2,45 +2,66 @@
 
 [English](README.en.md)
 
-**論文に載せる統計グラフ**を Python（matplotlib）と R（ggplot2）で作るための、サンプルコードとノウハウ集です。
+**論文に載せる統計グラフ**を Python（matplotlib）と R（ggplot2）で作るための、レシピとノウハウ集です。Python と R のパッケージとしてインストールでき、レシピを手元のプロジェクトにコピーして使います。
 
 - **レシピ**：参加者を対象にした実験でよく使う図をそろえています。参加者内の箱ひげ図、リッカートの帯グラフ、順位、交互作用プロット、帯つきのプロファイル、タイムラインなどです。
-- **データから図を選ぶ**：判断の規則を文書にまとめ、CSV を読んでレシピとその理由を示すスクリプトも用意しました。
-- **色覚多様性のチェック**：P 型・D 型・T 型の見え方を模擬し、全ての色の組の色差（CIEDE2000）を測るスクリプトです。検査に通るパレットと、よく使われるのに通らないパレットの例も収めています。
+- **データから図を選ぶ**：CSV を読んで、合うレシピとその理由を示します。判断の規則は文書にもまとめています。
+- **色覚多様性のチェック**：P 型・D 型・T 型の見え方を模擬し、全ての色の組の色差（CIEDE2000）を測ります。検査に通るパレットと、よく使われるのに通らないパレットの例も収めています。
 - **日本語と英語**：図の文字は 1 つの表から読み、どのレシピも両方の言語で出力します。
 - **ダミーデータ**：全てのレシピに合成データを付けています。乱数の seed は固定です。
 
 このリポジトリのデータは、全て架空のものです。実在の研究のデータは含みません。
 
-## はじめ方
+## 自分のプロジェクトで使う
+
+### Python
 
 ```bash
-git clone https://github.com/ZawaReck/figure-recipes.git
-cd figure-recipes
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-make all            # データ → Python の図 → R の図 → 色のチェック
+pip install "figrecipes @ git+https://github.com/ZawaReck/figure-recipes"
+
+figrecipes suggest my.csv --y score --x condition   # 1. データに合う図を調べる
+figrecipes add 01                                  # 2. レシピとサンプルデータを figures/ にコピー
+python figures/01_box_within.py --data my.csv       # 3. 自分のデータで描く → figures/out/ja/, en/
 ```
 
-レシピを 1 つずつ実行することもできます。
+### R
+
+```r
+install.packages("remotes")   # 初回のみ
+remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+
+figrecipes::fr_add_recipe("01")                     # レシピとサンプルデータを figures/ にコピー
+```
 
 ```bash
-cd recipes/python && ../../.venv/bin/python 01_box_within.py --lang ja
-cd recipes/r && Rscript 01_box_within.R --lang=en
+Rscript figures/01_box_within.R --data=my.csv       # 自分のデータで描く → figures/out/ja/, en/
 ```
 
-PDF は `out/<言語>/<python|r>/` に、PNG のプレビューは `gallery/<言語>/<python|r>/` に出力されます。
+コピーしたレシピの列名・`ORDER`（水準の並び順）・ラベルのキーを、自分のデータに合わせて書き換えます。`--data` を省くとサンプルデータで描くので、まず形を確かめられます。
 
-R では `ggplot2`、`dplyr`、`tidyr`、`scales` を使います（`colorspace` は任意で、色の模擬を照合するときに使います）。日本語で出力するには日本語フォントが必要です。[フォント](docs/ja/fonts.md)を参照してください。
+色や図の文字を変えたいときは、`figrecipes init-style`（R では `figrecipes::fr_init_style()`）で `figures/style/palettes.csv` と `labels.csv` を作り、変えたい行だけを残して書き換えます。同梱の定義のうち、そこに書いたパレット名・ラベルのキーだけが置き換わります。色を変えたら、色覚多様性のチェックに通してください。
+
+| やりたいこと | Python | R |
+|---|---|---|
+| レシピの一覧 | `figrecipes list` | `fr_list_recipes()` |
+| レシピを手元にコピー | `figrecipes add 01 05` | `fr_add_recipe(c("01", "05"))` |
+| 色・ラベルを変える | `figrecipes init-style` | `fr_init_style()` |
+| 図の推薦 | `figrecipes suggest my.csv --y ... --x ...` | （Python 版を使う） |
+| 色覚多様性のチェック | `figrecipes check-colors cat4` | `fr_check_colors("cat4")` |
+| 英語で表示 | `--lang en` | `lang = "en"` |
+
+日本語で出力するには日本語フォントが必要です（macOS は標準で入っています）。[フォント](docs/ja/fonts.md)を参照してください。
 
 ## どの図を使うか
 
 ```bash
-python tools/suggest_chart.py data/within_subject.csv --y score --x condition
+figrecipes suggest data/within_subject.csv --y score --x condition
 # 推奨: 01_box_within  -  箱ひげ図＋個人の点と線（参加者内）
 #   代案: 04_interaction  -  交互作用プロット（平均と CI の折れ線）
 # 理由:
 #   - 連続量
 #   - 'participant' が 'condition' の複数の水準に現れる：参加者内
+# 手元にコピー: figrecipes add 01    (R: figrecipes::fr_add_recipe("01"))
 ```
 
 判断の規則と、推奨に従わないほうがよい場合は[図の選び方](docs/ja/choosing-a-chart.md)にまとめています。
@@ -48,7 +69,7 @@ python tools/suggest_chart.py data/within_subject.csv --y score --x condition
 ## パレットは色覚多様性に対応しているか
 
 ```bash
-python tools/colorcheck.py "#E69F00,#56B4E9,#009E73" --preview check.png
+figrecipes check-colors "#E69F00,#56B4E9,#009E73" --preview check.png
 ```
 
 何を測っているか、しきい値、そして FAIL の組が出たときの対処は[色](docs/ja/color.md)にまとめています。[Adobe Color のアクセシビリティツール](https://color.adobe.com/create/color-accessibility)でも手で確かめてください。
@@ -89,25 +110,29 @@ python tools/colorcheck.py "#E69F00,#56B4E9,#009E73" --preview check.png
 | [レイアウト](docs/ja/layout.md) | 大きさ、軸、ジッター、有意差の線、凡例、チェックリスト |
 | [データ](data/README.md) | 合成データの一覧と列 |
 
-## 自分のプロジェクトで使う
+## このリポジトリを開発する
 
-`style/` と、`recipes/python/figstyle.py` または `recipes/r/theme.R` をコピーし、手元のデータに一番近いレシピから始めてください。色とラベルは、スクリプトではなく CSV で変えます。
-
-- `style/palettes.csv`：列は `palette,kind,index,hex,note`
-- `style/labels.csv`：列は `key,en,ja`（ほかの言語は列を足す）
-
-## 構成
+```bash
+git clone https://github.com/ZawaReck/figure-recipes.git
+cd figure-recipes
+make setup          # .venv を作り、figrecipes を編集可能モードでインストール
+make all            # データ → Python の図 → R の図 → 色のチェック → ギャラリーの更新
+make check-sync     # R パッケージに写したファイルが正本とずれていないか
+```
 
 ```
+style/             palettes.csv, labels.csv（正本。Python と R で共通）
 data/              合成データの CSV（tools/make_dummy_data.py で生成）
-style/             palettes.csv, labels.csv（Python と R で共通）
-recipes/python/    figstyle.py と、図ごとのスクリプト
-recipes/r/         theme.R と、図ごとのスクリプト
-tools/             colorcheck.py, suggest_chart.py, make_dummy_data.py
-docs/en, docs/ja   ノウハウ
+recipes/python/    Python のレシピ（正本）
+recipes/r/         R のレシピ（正本）
+src/figrecipes/    Python パッケージ（style.py, cli.py, suggest.py, colorcheck.py）
+r/figrecipes/      R パッケージ（inst/ は make sync-r で正本から写す）
+tools/             make_dummy_data.py, update_readme_gallery.py
+docs/ja, docs/en   ノウハウ
 gallery/           PNG のプレビュー（リポジトリに含める）
-out/               PDF（リポジトリに含めない）
 ```
+
+Python パッケージは、ビルドのときに `style/`・`data/`・`recipes/python/` を取り込みます。R パッケージは自分のディレクトリの外を参照できないので、`make sync-r` で `r/figrecipes/inst/` に写します。
 
 ## ライセンス
 

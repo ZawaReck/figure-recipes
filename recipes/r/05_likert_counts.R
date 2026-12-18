@@ -5,14 +5,14 @@
 #   凡例にも出る。ggplot2 3.5 以降は drop = FALSE に加えて show.legend = TRUE も必要。
 # - position_stack(reverse = TRUE) で 1 を左に置く。
 # - どの行も n が同じなら割合ではなく人数で示し、n はキャプションに書く。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
 ITEMS <- paste0("Q", 1:5); CONDS <- c("A", "B", "C")
-d <- read.csv(file.path(FR_DATA, "likert.csv")) |>
+d <- fr_read_data("likert.csv") |>
   mutate(response  = factor(response, levels = 1:7),
          condition = factor(condition, levels = rev(CONDS)),     # 最初の条件を一番上に
          item      = factor(item, levels = ITEMS)) |>

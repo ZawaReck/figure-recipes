@@ -9,17 +9,16 @@
 - 群の大きさが異なるので、各群の下に n を書く。
 """
 import numpy as np
-import pandas as pd
 from matplotlib.ticker import FixedLocator, NullLocator, ScalarFormatter
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["G1", "G2", "G3"]
 
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "between_groups.csv")
+    df = fs.read_data("between_groups.csv")
     pal = fs.palette("okabe_ito", 8)
     pal = [pal[4], pal[0], pal[2]]          # 青、橙、緑
     fig, ax = fs.plt.subplots(figsize=(fs.COL_W, 2.0))

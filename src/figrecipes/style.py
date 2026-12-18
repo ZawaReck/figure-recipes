@@ -2,18 +2,26 @@
 
 どのレシピも
 
-    import figstyle as fs
-    fs.setup(lang)            # フォント、サイズ、PDF へのフォント埋め込み
+    from figrecipes import style as fs
+    args = fs.cli(__doc__)      # --lang / --data / --out
+    fs.setup(lang)              # フォント、サイズ、PDF へのフォント埋め込み
+    df = fs.read_data("within_subject.csv")
     ...
     fs.save(fig, "recipe_name", lang)
 
 とすることで、すべての図の見た目をそろえる。色・ラベル・サイズは
-style/palettes.csv、style/labels.csv と下記の定数にまとめてある。
+palettes.csv、labels.csv と下記の定数にまとめてある。
+
+自分のプロジェクトで色やラベルを変えるときは、`figrecipes init-style` で
+スクリプトの隣に style/palettes.csv と style/labels.csv を作る。そこに書いた
+パレット名・ラベルのキーだけが、同梱の定義を上書きする。
 """
 from __future__ import annotations
 
 import csv
 import functools
+import os
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -31,11 +39,43 @@ import logging  # noqa: E402
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
-ROOT = Path(__file__).resolve().parents[2]
-STYLE = ROOT / "style"
-DATA = ROOT / "data"
-GALLERY = ROOT / "gallery"
-OUT = ROOT / "out"
+# ---------------------------------------------------------------- 同梱ファイルの場所
+_PKG = Path(__file__).resolve().parent
+_REPO = _PKG.parents[1]          # リポジトリから直接使うとき（pip install -e .）の root
+
+
+def asset_dir(kind: str) -> Path:
+    """同梱ファイルのディレクトリ。kind は "style" / "data" / "recipes"。
+
+    wheel では figrecipes/_assets/<kind> に入っている。編集可能インストールでは
+    そこが空なので、リポジトリの style/、data/、recipes/python/ を使う。
+    """
+    p = _PKG / "_assets" / kind
+    if p.is_dir():
+        return p
+    return _REPO / {"style": "style", "data": "data", "recipes": "recipes/python"}[kind]
+
+
+def script_dir() -> Path:
+    """実行中のスクリプトのディレクトリ（対話環境ではカレントディレクトリ）。"""
+    main = sys.argv[0] if sys.argv and sys.argv[0] not in ("", "-c") else ""
+    return Path(main).resolve().parent if main and Path(main).exists() else Path.cwd()
+
+
+def user_style_dir() -> Path | None:
+    """上書き用の palettes.csv / labels.csv を置くディレクトリ。
+
+    環境変数 FIGRECIPES_STYLE、なければスクリプトの隣の style/。どちらもなければ None。
+    """
+    env = os.environ.get("FIGRECIPES_STYLE")
+    if env:
+        return Path(env)
+    d = script_dir() / "style"
+    return d if d.is_dir() else None
+
+
+# cli() が書き換える実行時の設定
+_CONFIG: dict = {"data": None, "out": None}
 
 # ---------------------------------------------------------------- サイズ
 # 幅は投稿先のカラム幅から決め、そのサイズで保存する。こうすると図を 100% で
@@ -76,7 +116,7 @@ def pick_font(lang: str) -> list[str]:
     if lang == "ja" and not found:
         raise RuntimeError(
             "No Japanese font found. Install Noto Sans CJK JP or IPAexGothic "
-            "(see docs/en/fonts.md), or run with --lang en.")
+            "(see docs/ja/fonts.md), or run with --lang en.")
     # 日本語フォントの後ろに欧文フォントを置き、グリフが欠けても数字が読めるようにする。
     return found + [f for f in EN_FONTS if f in have]
 
@@ -121,13 +161,30 @@ def grid_y(ax) -> None:
 
 
 # ---------------------------------------------------------------- パレット
-@functools.lru_cache(maxsize=None)
-def _palettes() -> dict[str, list[str]]:
-    out: dict[str, list[str]] = {}
-    with (STYLE / "palettes.csv").open(encoding="utf-8") as f:
+def _read_palettes(path: Path) -> tuple[dict[str, list[str]], dict[str, str]]:
+    cols: dict[str, list[str]] = {}
+    kinds: dict[str, str] = {}
+    with path.open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            out.setdefault(row["palette"], []).append(row["hex"])
-    return out
+            cols.setdefault(row["palette"], []).append(row["hex"])
+            kinds[row["palette"]] = row.get("kind") or "qualitative"
+    return cols, kinds
+
+
+@functools.lru_cache(maxsize=None)
+def palettes_with_kinds() -> tuple[dict[str, list[str]], dict[str, str]]:
+    """同梱のパレットに、利用者の style/palettes.csv をパレット名単位で重ねたもの。"""
+    cols, kinds = _read_palettes(asset_dir("style") / "palettes.csv")
+    user = user_style_dir()
+    if user and (user / "palettes.csv").exists():
+        c2, k2 = _read_palettes(user / "palettes.csv")
+        cols.update(c2)
+        kinds.update(k2)
+    return cols, kinds
+
+
+def _palettes() -> dict[str, list[str]]:
+    return palettes_with_kinds()[0]
 
 
 def palette(name: str, n: int | None = None) -> list[str]:
@@ -158,8 +215,16 @@ def text_color_on(fill) -> str:
 # ---------------------------------------------------------------- ラベル（i18n）
 @functools.lru_cache(maxsize=None)
 def _labels() -> dict[str, dict[str, str]]:
-    with (STYLE / "labels.csv").open(encoding="utf-8") as f:
-        return {row["key"]: row for row in csv.DictReader(f)}
+    """同梱のラベルに、利用者の style/labels.csv をキー単位で重ねたもの。"""
+    paths = [asset_dir("style") / "labels.csv"]
+    user = user_style_dir()
+    if user and (user / "labels.csv").exists():
+        paths.append(user / "labels.csv")
+    out: dict[str, dict[str, str]] = {}
+    for path in paths:
+        with path.open(encoding="utf-8") as f:
+            out.update({row["key"]: row for row in csv.DictReader(f)})
+    return out
 
 
 def t(key: str, lang: str) -> str:
@@ -257,19 +322,41 @@ def keep_ticks_within(ax, lo, hi) -> None:
     ax.set_yticks([v for v in ax.get_yticks() if lo - 1e-9 <= v <= hi + 1e-9])
 
 
-# ---------------------------------------------------------------- 出力
+# ---------------------------------------------------------------- 入出力
+def data_path(name: str) -> Path:
+    """レシピが読む CSV の場所。
+
+    --data で指定されていればそれ。なければスクリプトの隣の data/<name>、
+    それもなければ同梱のサンプルデータ。
+    """
+    if _CONFIG["data"]:
+        return Path(_CONFIG["data"])
+    local = script_dir() / "data" / name
+    return local if local.exists() else asset_dir("data") / name
+
+
+def read_data(name: str, **kw):
+    """data_path(name) を pandas で読む。"None" などの文字列は欠損値にしない。"""
+    import pandas as pd
+    kw.setdefault("keep_default_na", False)
+    kw.setdefault("na_values", [""])
+    return pd.read_csv(data_path(name), **kw)
+
+
+def out_dir() -> Path:
+    """出力先。--out で指定されていればそれ、なければスクリプトの隣の out/。"""
+    return Path(_CONFIG["out"]) if _CONFIG["out"] else script_dir() / "out"
+
+
 def save(fig, name: str, lang: str, png: bool = True) -> list[Path]:
-    """out/<lang>/python/<name>.pdf と gallery/<lang>/python/<name>.png を書き出す。"""
-    paths = []
-    pdf = OUT / lang / "python" / f"{name}.pdf"
-    pdf.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(pdf, bbox_inches="tight", pad_inches=0.02)
-    paths.append(pdf)
+    """<out>/<lang>/<name>.pdf と、プレビュー用の <out>/<lang>/<name>.png を書き出す。"""
+    d = out_dir() / lang
+    d.mkdir(parents=True, exist_ok=True)
+    paths = [d / f"{name}.pdf"]
+    fig.savefig(paths[0], bbox_inches="tight", pad_inches=0.02)
     if png:
-        p = GALLERY / lang / "python" / f"{name}.png"
-        p.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(p, dpi=200, bbox_inches="tight", pad_inches=0.04, facecolor="white")
-        paths.append(p)
+        paths.append(d / f"{name}.png")
+        fig.savefig(paths[1], dpi=200, bbox_inches="tight", pad_inches=0.04, facecolor="white")
     plt.close(fig)
     return paths
 
@@ -279,7 +366,12 @@ def langs(arg: str) -> list[str]:
 
 
 def cli(desc: str):
+    """レシピ共通の引数: --lang（en / ja / both）、--data（CSV）、--out（出力先）。"""
     import argparse
-    ap = argparse.ArgumentParser(description=desc)
-    ap.add_argument("--lang", default="both", choices=["en", "ja", "both"])
-    return ap.parse_args()
+    ap = argparse.ArgumentParser(description=desc, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lang", default="both", choices=["en", "ja", "both"], help="図の言語（既定 both）")
+    ap.add_argument("--data", help="読む CSV（既定: スクリプトの隣の data/、なければ同梱のサンプル）")
+    ap.add_argument("--out", help="出力先（既定: スクリプトの隣の out/）")
+    a = ap.parse_args()
+    _CONFIG["data"], _CONFIG["out"] = a.data, a.out
+    return a

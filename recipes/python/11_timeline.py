@@ -7,17 +7,16 @@
   まれな状態には異なる色相を与え、*さらに*そのうち 1 つにハッチをかけて、
   グレースケールでも見分けられるようにする。
 """
-import pandas as pd
 from matplotlib.patches import Patch
 
-import figstyle as fs
+from figrecipes import style as fs
 
 STATES = ["state1", "state2", "state3"]
 
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "events.csv")
+    df = fs.read_data("events.csv")
     ok = fs.palette("okabe_ito")
     style = {"state1": dict(facecolor="0.85", hatch=None),
              "state2": dict(facecolor=ok[4], hatch=None),

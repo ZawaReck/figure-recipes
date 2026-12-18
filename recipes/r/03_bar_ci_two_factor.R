@@ -1,13 +1,13 @@
 # 2 要因計画のグループ化した棒グラフ。参加者内 95% CI（Cousineau-Morey）つき。
 # データ：data/two_factor_within.csv（participant, factor_a, factor_b, value）。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
 A <- c("low", "mid", "high"); B <- c("X", "Y")
-d <- read.csv(file.path(FR_DATA, "two_factor_within.csv"))
+d <- fr_read_data("two_factor_within.csv")
 s <- fr_within_ci(d, "participant", c("factor_a", "factor_b"), "value") |>
   mutate(factor_a = factor(factor_a, A), factor_b = factor(factor_b, B))
 

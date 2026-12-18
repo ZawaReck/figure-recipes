@@ -1,12 +1,12 @@
 # 群ごとの回帰直線と 95% CI つき散布図。色だけでなくマーカーの形も変える。
 # データ：data/scatter.csv（participant, group, x, y）。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
-d <- read.csv(file.path(FR_DATA, "scatter.csv"))
+d <- fr_read_data("scatter.csv")
 st <- d |> group_by(group) |> summarise(r = cor(x, y), n = n())
 
 for (lang in fr_langs()) {

@@ -10,15 +10,14 @@
   （jet）はそうではなく、しかも存在しない境界を作り出す。
 """
 import numpy as np
-import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 
-import figstyle as fs
+from figrecipes import style as fs
 
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "multi_measure.csv").drop(columns="participant")
+    df = fs.read_data("multi_measure.csv").drop(columns="participant")
     r = df.corr().values
     k = r.shape[0]
     cmap = LinearSegmentedColormap.from_list("div", ["#2166AC", "#F7F7F7", "#B2182B"])

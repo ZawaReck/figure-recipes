@@ -1,0 +1,31 @@
+# 小さな整数の回数：同じ値は中央揃えの決まった配置で横に並べ、
+# 縦には動かさない（2.1 のように、ありえない値に見えてしまう）。
+# データ：data/counts.csv（participant, condition, count）。
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
+})
+
+ORDER <- c("A", "B", "C"); STEP <- 0.07
+d <- fr_read_data("counts.csv") |>
+  mutate(condition = factor(condition, ORDER)) |>
+  group_by(condition, count) |>
+  mutate(x = as.integer(condition) + (row_number() - 1 - (n() - 1) / 2) * STEP) |>
+  ungroup()
+s <- d |> group_by(condition) |> summarise(med = median(count), mean = mean(count))
+
+for (lang in fr_langs()) {
+  pal <- setNames(fr_palette("cat4")[2:4], ORDER)
+  p <- ggplot(d) +
+    geom_segment(data = s, aes(x = as.integer(condition) - 0.3, xend = as.integer(condition) + 0.3,
+                               y = med, yend = med), linewidth = 0.6) +
+    geom_point(aes(x, count, fill = condition), shape = 21, size = 1.2, stroke = 0.2) +
+    geom_point(data = s, aes(as.integer(condition) + 0.38, mean), shape = 23, fill = "white", size = 1.6) +
+    scale_fill_manual(values = pal, guide = "none") +
+    scale_x_continuous(breaks = seq_along(ORDER), labels = fr_tick(ORDER, lang, wrap = TRUE)) +
+    scale_y_continuous(breaks = scales::breaks_pretty(), limits = c(-0.6, NA)) +   # 0 の点が軸線に重ならないようにする
+    labs(x = NULL, y = fr_t("count", lang)) +
+    theme_fr(lang)
+  fr_save(p, "14_count_dots", lang, FR_COL_MM * 0.6, 55)
+}

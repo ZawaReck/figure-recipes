@@ -9,9 +9,8 @@
 - マーカーを変える（丸 / 四角）ことで、グレースケールでも水準を見分けられる。
 """
 import numpy as np
-import pandas as pd
 
-import figstyle as fs
+from figrecipes import style as fs
 
 A = ["low", "mid", "high"]
 B = ["X", "Y"]
@@ -20,7 +19,7 @@ MARKERS = ["o", "s"]
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "two_factor_within.csv")
+    df = fs.read_data("two_factor_within.csv")
     s = fs.within_ci(df, "participant", ["factor_a", "factor_b"], "value")
     pal = fs.palette("contrast2")
     fig, ax = fs.plt.subplots(figsize=(fs.COL_W * 0.75, 2.0))

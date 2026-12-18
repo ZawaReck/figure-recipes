@@ -1,17 +1,17 @@
 # 参加者内要因の箱ひげ図。参加者ごとの点と線を重ねる。
 # データ：data/within_subject.csv（participant, condition, score）、long 形式。
 # 設計の理由は Python 版を参照。R 固有の注意は各行に書いた。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
 ORDER <- c("A", "B", "C", "D")
 # ジッターはデータ側に持たせる。2 つのレイヤーで position_jitter(seed = ) を使っても、
 # レイヤーが行を見る順序が違うと同じずれにならず、線が点を外れる。
 set.seed(1)
-d <- read.csv(file.path(FR_DATA, "within_subject.csv")) |>
+d <- fr_read_data("within_subject.csv") |>
   mutate(condition = factor(condition, levels = ORDER),     # 順序はここで一度だけ決める
          x = as.integer(condition) + runif(n(), -0.07, 0.07))
 

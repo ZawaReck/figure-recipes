@@ -14,7 +14,7 @@ Every recipe takes `--lang en|ja|both`. Labels come from `style/labels.csv`
 | Windows | Yu Gothic / BIZ UDPGothic | Arial |
 
 Python picks the first available font from `JA_FONTS` / `EN_FONTS` in
-`recipes/python/figstyle.py`. R uses `fr_font()` in `recipes/r/theme.R`;
+`figrecipes.style` (`src/figrecipes/style.py`). R uses `fr_font()` in the R package (`r/figrecipes/R/style.R`);
 override it with `options(figrecipes.font_ja = "IPAexGothic")`.
 
 Use a sans-serif (gothic) font in figures. Small Mincho strokes break up
@@ -35,7 +35,7 @@ plt.rcParams.update({
 ```
 
 - On macOS, matplotlib does not always index the `.ttc` files in
-  `/System/Library/Fonts`. `figstyle.py` registers them with
+  `/System/Library/Fonts`. `figrecipes.style` registers them with
   `font_manager.fontManager.addfont()`. If a new font is not found, delete
   the font cache (`~/.matplotlib/fontlist-*.json`) and run again.
 - The harmless "Failed to find font weight normal" messages from W3 files
@@ -91,7 +91,7 @@ ggsave("fig.png", p, device = "png", type = "cairo", dpi = 200, ...)
 ## Checking a PDF
 
 ```bash
-pdffonts out/ja/python/01_box_within.pdf
+pdffonts out/python/ja/01_box_within.pdf
 ```
 
 Every font should say `emb yes`, and none should be `Type 3`. Hiragino is

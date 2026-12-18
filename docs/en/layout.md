@@ -5,8 +5,8 @@
 ## Size: decide it from the page, then never scale
 
 - Set the figure width to the real column or text width of the target
-  layout (`COL_W` = 84 mm, `FULL_W` = 172 mm in `figstyle.py`; `FR_COL_MM`,
-  `FR_FULL_MM` in `theme.R`). In LaTeX, measure `\linewidth` and use it.
+  layout (`COL_W` = 84 mm, `FULL_W` = 172 mm in `figrecipes.style`; `FR_COL_MM`,
+  `FR_FULL_MM` in the R package). In LaTeX, measure `\linewidth` and use it.
 - Include the figure at 100 % (`\includegraphics{fig.pdf}` without `width=`).
   A 7 pt label then prints as 7 pt, and all figures share one text size.
 - Figure text 1–2 pt smaller than the body text (6–8 pt for a 9–10 pt body).
@@ -108,7 +108,7 @@
 - [ ] Width equals the column/text width; included at 100 %.
 - [ ] Text 6–8 pt, sans-serif, the same in every figure.
 - [ ] Fonts embedded; no Type 3 (`pdffonts`).
-- [ ] Palette passes `tools/colorcheck.py` in the subset you use; colour is
+- [ ] Palette passes `figrecipes check-colors` (in R: `fr_check_colors()`) in the subset you use; colour is
       never the only cue.
 - [ ] Readable in greyscale.
 - [ ] Axis labels with units; tick labels not overlapping (check the

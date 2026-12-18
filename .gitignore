@@ -5,3 +5,5 @@ out/
 Rplots.pdf
 .Rhistory
 .DS_Store
+.rlib/
+dist/

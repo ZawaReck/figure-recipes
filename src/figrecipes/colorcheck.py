@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """カテゴリ用パレットが色覚多様性（CVD）に対して安全かを検査する。
 
 パレットごとに次を行う。
@@ -19,24 +18,21 @@
 そちらでも照合すること。docs/*/color.md を参照。
 
 使い方:
-    python tools/colorcheck.py                      # style/palettes.csv の全パレット
-    python tools/colorcheck.py okabe_ito            # 名前で 1 つのパレットを指定
-    python tools/colorcheck.py "#E69F00,#56B4E9"    # その場で指定する hex のリスト
-    python tools/colorcheck.py okabe_ito --preview out.png
-    python tools/colorcheck.py okabe_ito --lang en  # 英語で表示
+    figrecipes check-colors                         # 全パレット（同梱＋自分の style/palettes.csv）
+    figrecipes check-colors okabe_ito               # 名前で 1 つのパレットを指定
+    figrecipes check-colors "#E69F00,#56B4E9"       # その場で指定する hex のリスト
+    figrecipes check-colors okabe_ito --preview out.png
+    figrecipes check-colors okabe_ito --lang en     # 英語で表示
 """
 from __future__ import annotations
 
 import argparse
-import csv
 import itertools
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-PALETTES_CSV = ROOT / "style" / "palettes.csv"
 
 # Machado et al. (2009)、重症度 1.0。線形 RGB をシミュレート後の線形 RGB に写す行列。
 CVD_MATRICES = {
@@ -167,13 +163,10 @@ def contrast_ratio(rgb1: np.ndarray, rgb2: np.ndarray) -> float:
 
 # --------------------------------------------------------------------- パレット
 def load_palettes() -> tuple[dict[str, list[str]], dict[str, str]]:
-    pals: dict[str, list[str]] = {}
-    kinds: dict[str, str] = {}
-    with PALETTES_CSV.open(encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            pals.setdefault(row["palette"], []).append(row["hex"])
-            kinds[row["palette"]] = row["kind"]
-    return pals, kinds
+    """同梱のパレットと、利用者の style/palettes.csv（あれば）を重ねたもの。"""
+    from .style import palettes_with_kinds
+    cols, kinds = palettes_with_kinds()
+    return {k: list(v) for k, v in cols.items()}, dict(kinds)
 
 
 def resolve(spec: str, pals: dict[str, list[str]]) -> tuple[str, list[str]]:
@@ -316,8 +309,9 @@ def preview(results: list[dict], path: Path, lang: str = "ja") -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("palettes", nargs="*", help="style/palettes.csv のパレット名、またはカンマ区切りの hex")
+    ap = argparse.ArgumentParser(prog="figrecipes check-colors", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("palettes", nargs="*", help="パレット名（figrecipes check-colors で一覧）、またはカンマ区切りの hex")
     ap.add_argument("--background", default="#FFFFFF", help="背景色（既定 #FFFFFF）")
     ap.add_argument("--kind", default="qualitative", choices=["qualitative", "sequential", "diverging"],
                     help="その場で指定した hex のリストのパレット種別（グレースケールの判定規則が変わる）")
@@ -326,8 +320,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--preview", type=Path, help="全シミュレーションの色見本 PNG を書き出す")
     ap.add_argument("-v", "--verbose", action="store_true", help="すべての組を表示する")
     ap.add_argument("--lang", default="ja", choices=["ja", "en"], help="出力の言語（既定 ja）")
+    ap.add_argument("--style", type=Path,
+                    help="自分の palettes.csv があるディレクトリ（既定: ./style/、なければ ./figures/style/）")
     a = ap.parse_args(argv)
 
+    style = a.style or next((d for d in (Path("style"), Path("figures") / "style")
+                             if (d / "palettes.csv").exists()), None)
+    if style is not None:
+        import os
+        os.environ["FIGRECIPES_STYLE"] = str(style.resolve())
     pals, kinds = load_palettes()
     specs = a.palettes or list(pals)
     results = []

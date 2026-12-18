@@ -2,48 +2,74 @@
 
 [日本語](README.md)
 
-Sample code and how-to notes for **paper-quality statistical figures** in
-Python (matplotlib) and R (ggplot2):
+Recipes and how-to notes for **paper-quality statistical figures** in
+Python (matplotlib) and R (ggplot2). Install it as a Python or R package and
+copy the recipes you need into your project.
 
 - **Recipes** for the charts that come up again and again in experiments with
   participants: within-participant box plots, Likert bars, rankings,
   interaction plots, profiles with bands, timelines, and more.
-- **Choosing a chart from the data**: written rules, and a script that reads
-  a CSV and suggests a recipe with its reasons.
-- **Colour-vision checks**: a script that simulates protan / deutan / tritan
-  vision and measures every colour pair (CIEDE2000), plus a set of palettes
-  that pass it, and a few common ones that do not.
+- **Choosing a chart from the data**: reads a CSV and suggests a recipe with
+  its reasons; the rules are also written down.
+- **Colour-vision checks**: simulates protan / deutan / tritan vision and
+  measures every colour pair (CIEDE2000), with palettes that pass it and a few
+  common ones that do not.
 - **Japanese and English** labels from one table; every recipe writes both.
 - **Synthetic data** for every recipe, generated with a fixed seed.
 
 All data in this repository is made up. Nothing here comes from a real study.
 
-## Quick start
+## Using it in your own project
+
+### Python
 
 ```bash
-git clone https://github.com/ZawaReck/figure-recipes.git
-cd figure-recipes
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-make all            # data -> Python figures -> R figures -> colour check
+pip install "figrecipes @ git+https://github.com/ZawaReck/figure-recipes"
+
+figrecipes suggest my.csv --y score --x condition --lang en   # 1. which chart fits the data
+figrecipes add 01 --lang en                                   # 2. copy the recipe + sample data into figures/
+python figures/01_box_within.py --data my.csv --lang en        # 3. draw your data -> figures/out/en/
 ```
 
-Or one recipe at a time:
+### R
+
+```r
+install.packages("remotes")   # once
+remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+
+figrecipes::fr_add_recipe("01", lang = "en")        # copy the recipe + sample data into figures/
+```
 
 ```bash
-cd recipes/python && ../../.venv/bin/python 01_box_within.py --lang ja
-cd recipes/r && Rscript 01_box_within.R --lang=en
+Rscript figures/01_box_within.R --data=my.csv --lang=en   # draw your data -> figures/out/en/
 ```
 
-PDFs go to `out/<lang>/<python|r>/`, PNG previews to `gallery/<lang>/<python|r>/`.
+Then edit the column names, `ORDER` (level order) and label keys in the copied
+recipe to match your data. Without `--data` it draws the sample data, so you
+can see the shape first. Without `--lang` it writes both languages.
 
-R needs `ggplot2`, `dplyr`, `tidyr` and `scales` (`colorspace` optional, to
-cross-check the colour simulation). Japanese output needs a Japanese font;
-see [fonts](docs/en/fonts.md).
+To change colours or text, run `figrecipes init-style` (R:
+`figrecipes::fr_init_style()`). It creates `figures/style/palettes.csv` and
+`labels.csv`; keep and edit only the rows you want to change. Only the palette
+names and label keys listed there replace the bundled ones. Run the
+colour-vision check after changing colours.
+
+| Task | Python | R |
+|---|---|---|
+| List recipes | `figrecipes list` | `fr_list_recipes()` |
+| Copy recipes | `figrecipes add 01 05` | `fr_add_recipe(c("01", "05"))` |
+| Change colours / labels | `figrecipes init-style` | `fr_init_style()` |
+| Suggest a chart | `figrecipes suggest my.csv --y ... --x ...` | (use the Python one) |
+| Colour-vision check | `figrecipes check-colors cat4` | `fr_check_colors("cat4")` |
+| English messages | `--lang en` | `lang = "en"` |
+
+Japanese output needs a Japanese font (macOS has one built in); see
+[Fonts](docs/en/fonts.md).
 
 ## Which chart?
 
 ```bash
-python tools/suggest_chart.py data/within_subject.csv --y score --x condition --lang en
+figrecipes suggest data/within_subject.csv --y score --x condition --lang en
 # Recommended: 01_box_within  -  Box + points + lines, within-participant
 #   Alternative: 04_interaction  -  Interaction plot (means + CI lines)
 # Why:
@@ -51,16 +77,17 @@ python tools/suggest_chart.py data/within_subject.csv --y score --x condition --
 #   - 'participant' appears in several levels of 'condition': within-participant
 ```
 
-The rules behind it, and when to overrule it: [choosing a chart](docs/en/choosing-a-chart.md).
+The rules, and when not to follow them, are in
+[Choosing a chart](docs/en/choosing-a-chart.md).
 
 ## Is my palette colour-blind safe?
 
 ```bash
-python tools/colorcheck.py "#E69F00,#56B4E9,#009E73" --preview check.png --lang en
+figrecipes check-colors "#E69F00,#56B4E9,#009E73" --preview check.png --lang en
 ```
 
-What it measures, the thresholds, and what to do when a pair fails:
-[colour](docs/en/color.md). Cross-check by hand with
+What is measured, the thresholds, and what to do about a FAIL are in
+[Colour](docs/en/color.md). Also check by hand with
 [Adobe Color's accessibility tool](https://color.adobe.com/create/color-accessibility).
 
 ## Gallery
@@ -99,27 +126,31 @@ What it measures, the thresholds, and what to do when a pair fails:
 | [Layout](docs/en/layout.md) | Sizes, axes, jitter, significance bars, legends, checklist |
 | [Data](data/README.md) | The synthetic datasets and their columns |
 
-## Using it in your own project
+## Developing this repository
 
-Copy `style/` and either `recipes/python/figstyle.py` or `recipes/r/theme.R`,
-then start from the recipe closest to your data. Change colours and labels in
-the CSV files, not in the scripts:
-
-- `style/palettes.csv`: `palette,kind,index,hex,note`
-- `style/labels.csv`: `key,en,ja` (add a column for another language)
-
-## Layout
+```bash
+git clone https://github.com/ZawaReck/figure-recipes.git
+cd figure-recipes
+make setup          # create .venv and install figrecipes in editable mode
+make all            # data -> Python figures -> R figures -> colour check -> gallery
+make check-sync     # the files copied into the R package match their sources
+```
 
 ```
-data/              synthetic CSVs (tools/make_dummy_data.py)
-style/             palettes.csv, labels.csv - shared by Python and R
-recipes/python/    figstyle.py + one script per chart
-recipes/r/         theme.R + one script per chart
-tools/             colorcheck.py, suggest_chart.py, make_dummy_data.py
-docs/en, docs/ja   how-to notes
+style/             palettes.csv, labels.csv (source of truth, shared by Python and R)
+data/              synthetic CSVs (generated by tools/make_dummy_data.py)
+recipes/python/    Python recipes (source of truth)
+recipes/r/         R recipes (source of truth)
+src/figrecipes/    Python package (style.py, cli.py, suggest.py, colorcheck.py)
+r/figrecipes/      R package (inst/ is copied from the sources by make sync-r)
+tools/             make_dummy_data.py, update_readme_gallery.py
+docs/ja, docs/en   how-to notes
 gallery/           PNG previews (committed)
-out/               PDFs (not committed)
 ```
+
+The Python package pulls in `style/`, `data/` and `recipes/python/` at build
+time. An R package cannot refer to files outside its own directory, so
+`make sync-r` copies them into `r/figrecipes/inst/`.
 
 ## License
 

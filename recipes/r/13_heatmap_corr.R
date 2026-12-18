@@ -1,12 +1,12 @@
 # 相関のヒートマップ。下三角のみ、0 を中心とする -1〜1 固定の発散型スケール。
 # データ：data/multi_measure.csv（participant, m1..m6）、wide 形式。
-here <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f)) dirname(normalizePath(f)) else getwd()
+suppressPackageStartupMessages({
+  library(figrecipes)   # remotes::install_github("ZawaReck/figure-recipes", subdir = "r/figrecipes")
+  library(ggplot2)
+  library(dplyr)
 })
-source(file.path(here, "theme.R"))
 
-d <- read.csv(file.path(FR_DATA, "multi_measure.csv"))
+d <- fr_read_data("multi_measure.csv")
 r <- cor(d[, -1])
 vars <- colnames(r)
 long <- as.data.frame(as.table(r)) |>

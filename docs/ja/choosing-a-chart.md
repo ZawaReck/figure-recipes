@@ -8,11 +8,11 @@
 2. **何で分けるか**：分けない、要因 1 つ、要因 2 つ、数値の説明変数、時間や位置の軸
 3. **誰がどの群に入るか**：全条件に同じ人が入る＝**参加者内**、別の人が入る＝**参加者間**
 
-`tools/suggest_chart.py` は、下の規則を CSV に当てはめて、推奨するレシピとその理由を出力します。
+`figrecipes suggest` は、下の規則を CSV に当てはめて、推奨するレシピとその理由を出力します。
 
 ```bash
-python tools/suggest_chart.py data/within_subject.csv --y score --x condition
-python tools/suggest_chart.py my.csv --y rt --x cond --id subj
+figrecipes suggest data/within_subject.csv --y score --x condition
+figrecipes suggest my.csv --y rt --x cond --id subj
 ```
 
 出力は最初の見立てにすぎません。理由を読んだうえで、答えたい問いに合わなければ別の図を選んでください。

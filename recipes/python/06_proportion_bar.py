@@ -8,17 +8,16 @@
   表示させる（clip_on=False）。
 - 割合は棒の中に回転させて書き、塗りに応じて黒または白にする。
 """
-import pandas as pd
 from matplotlib.ticker import PercentFormatter
 
-import figstyle as fs
+from figrecipes import style as fs
 
 ORDER = ["A", "B", "C"]
 
 
 def draw(lang):
     fs.setup(lang)
-    df = pd.read_csv(fs.DATA / "binary_trials.csv")
+    df = fs.read_data("binary_trials.csv")
     per = df.groupby(["participant", "condition"])["correct"].mean().mul(100).reset_index()
     s = per.groupby("condition")["correct"].agg(["mean", "std"]).loc[ORDER]
     pal = fs.palette("seq3_green")
