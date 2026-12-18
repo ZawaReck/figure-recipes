@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rewrite the gallery tables in README.md and README.ja.md from gallery/.
+"""Rewrite the gallery tables in README.md (Japanese) and README.en.md (English) from gallery/.
 
 The tables sit between <!-- gallery:start --> and <!-- gallery:end -->.
 Run it after adding or renaming a recipe (make gallery does).
@@ -55,7 +55,7 @@ def table(lang: str) -> str:
 
 
 def main() -> None:
-    for readme, lang in (("README.md", "en"), ("README.ja.md", "ja")):
+    for readme, lang in (("README.md", "ja"), ("README.en.md", "en")):
         p = ROOT / readme
         s = p.read_text(encoding="utf-8")
         new = re.sub(r"(<!-- gallery:start -->\n).*?(<!-- gallery:end -->)",
