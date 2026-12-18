@@ -46,6 +46,7 @@ packages = ["src/figrecipes"]
 "style" = "figrecipes/_assets/style"
 "data" = "figrecipes/_assets/data"
 "recipes/python" = "figrecipes/_assets/recipes"
+"templates" = "figrecipes/_assets/templates"
 
 [tool.hatch.build.targets.sdist]
-include = ["src/", "style/", "data/*.csv", "recipes/python/", "README.md", "LICENSE", "pyproject.toml"]
+include = ["src/", "style/", "data/*.csv", "recipes/python/", "templates/", "README.md", "LICENSE", "pyproject.toml"]

@@ -39,6 +39,8 @@ Rscript figures/01_box_within.R --data=my.csv       # 自分のデータで描�
 
 コピーしたレシピの列名・`ORDER`（水準の並び順）・ラベルのキーを、自分のデータに合わせて書き換えます。`--data` を省くとサンプルデータで描くので、まず形を確かめられます。
 
+レシピと一緒に `figures/CLAUDE.md` もコピーされます。作図のルール（色覚チェック、日英の確認、誤差線、フォントなど）をまとめたもので、[Claude Code](https://claude.com/claude-code) に図を作らせたり直させたりすると、これに従います。プロジェクトに合わせて書き換えてかまいません（2 回目以降の `add` では上書きしません）。不要なら `--no-claude`（R では `claude = FALSE`）を付けるか、消してください。
+
 色や図の文字を変えたいときは、`figrecipes init-style`（R では `figrecipes::fr_init_style()`）で `figures/style/palettes.csv` と `labels.csv` を作り、変えたい行だけを残して書き換えます。同梱の定義のうち、そこに書いたパレット名・ラベルのキーだけが置き換わります。色を変えたら、色覚多様性のチェックに通してください。
 
 | やりたいこと | Python | R |

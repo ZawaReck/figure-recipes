@@ -22,7 +22,7 @@ Claude Code がこのリポジトリで作業するときの手引きです。
 
 論文用の統計グラフを matplotlib と ggplot2 で作るための、レシピとノウハウ集です。Python パッケージ（`src/figrecipes/`、コマンド `figrecipes`）と R パッケージ（`r/figrecipes/`）として配布し、利用者はレシピを自分のプロジェクトにコピーして使います。利用者がこのリポジトリを使う目的は、たいてい次のどれかです。
 
-1. **自分のデータに合う図を作りたい** → `figrecipes suggest` で推薦を得て、`figrecipes add <番号>` でレシピを手元にコピーして改変する（下の「利用者のデータで図を作るとき」）
+1. **自分のデータに合う図を作りたい** → `figrecipes suggest` で推薦を得て、`figrecipes add <番号>` でレシピを手元にコピーして改変する（`templates/CLAUDE.md` の「新しい図を作るとき」）
 2. **パレットが色覚多様性に対応しているか確かめたい** → `figrecipes check-colors`（R では `fr_check_colors()`）
 3. **このリポジトリにレシピやパレットを足したい** → 下の「レシピを追加するとき」
 
@@ -70,56 +70,47 @@ src/figrecipes/colorcheck.py  色覚多様性のチェック
 r/figrecipes/R/style.R        R の共通設定（同上）。レシピは `library(figrecipes)`
 r/figrecipes/R/recipes.R      fr_add_recipe / fr_list_recipes / fr_init_style
 r/figrecipes/R/colorcheck.R   fr_check_colors（Python 版と同じ計算）
-r/figrecipes/inst/            style/・data/・recipes/r/ の写し。make sync-r が作る。手で編集しない
+r/figrecipes/inst/            style/・data/・recipes/r/・templates/ の写し。make sync-r が作る。手で編集しない
+templates/CLAUDE.md           利用者に配る作図ルール。add のとき figures/CLAUDE.md としてコピーされる
 gallery/<lang>/<python|r>/*.png   プレビュー（コミットする）
 ```
 
-- **正本は `style/`・`data/`・`recipes/` です。** Python パッケージはビルド時に取り込み（`pyproject.toml` の `force-include`）、R パッケージには `make sync-r` で写します。正本を変えたら `make sync-r` を実行し、`r/figrecipes/inst/` の変更も一緒にコミットします。
+- **正本は `style/`・`data/`・`recipes/`・`templates/` です。** Python パッケージはビルド時に取り込み（`pyproject.toml` の `force-include`）、R パッケージには `make sync-r` で写します。正本を変えたら `make sync-r` を実行し、`r/figrecipes/inst/` の変更も一緒にコミットします。
 - レシピは利用者の手元にコピーされて実行されます。レシピの中でリポジトリ内のパスを前提にしないでください。データは `fs.read_data("x.csv")` / `fr_read_data("x.csv")` で読み（`--data` → スクリプトの隣の `data/` → 同梱のサンプルの順に探す）、保存は `fs.save()` / `fr_save()` を使います。
 - 利用者は、スクリプトの隣の `style/palettes.csv`・`labels.csv`（または環境変数 `FIGRECIPES_STYLE`）で、パレット名・ラベルのキー単位で同梱の定義を上書きできます。
 - Python の色覚チェックと R の `fr_check_colors()` は同じ計算です。片方を変えたら、もう片方も変え、同じパレットで同じ数値になることを確かめます。
 
-- 色の hex や表示する文字列を、レシピに直接書かないでください。`fs.palette()` / `fr_palette()` と `fs.t()` / `fr_t()` を通します。
-- カテゴリの並び順は、レシピ冒頭の `ORDER` 定数で固定します。コード上のキー（`A`, `low`）と、印刷する名前（`labels.csv`）は分けて持ちます。
-- 図の幅は `COL_W` / `FULL_W`（R は `FR_COL_MM` / `FR_FULL_MM`）から決め、原寸で貼る前提です。文字は 7 pt を基準にします。
+## 作図のルール（利用者にも配る）
 
-## 守ること
+レシピの描き方・色・フォントのルールは `templates/CLAUDE.md` が正本です。このファイルは `figrecipes add` / `fr_add_recipe()` が利用者のプロジェクトの `figures/CLAUDE.md` としてコピーし、利用者の Claude Code もこのルールに従います。このリポジトリのレシピも同じルールで書きます。
+
+@templates/CLAUDE.md
+
+- 作図のルールを変えるときは `templates/CLAUDE.md` を直し、`make sync-r` を実行します。利用者の手元で読まれるので、このリポジトリの中のパス（`docs/` など）ではなく GitHub の URL で参照し、`make` など開発用のコマンドを書かないでください。
+- 利用者がこのリポジトリの中で自分の実データを使って図を作ろうとしたら、出力やデータをコミットしないよう伝え、`figrecipes add` で自分のプロジェクトにコピーして使う方法を案内してください（`data/` と `gallery/` はコミットされます）。
+
+## 開発で守ること
 
 ### データ
 
 - **このリポジトリは public です。** 実在の研究・参加者・組織のデータや、それを推測させる記述を入れないでください。データは `tools/make_dummy_data.py` で合成し、変数名は `condition`、`score`、`Measure 1` のような中立なものにします。
-- 利用者が自分の実データで図を作るときは、出力やデータをリポジトリにコミットしないよう伝えてください（`out/` は無視されますが、`data/` と `gallery/` はコミットされます）。
 - `make_dummy_data.py` は、ファイルごとに独立した乱数列（`SEED + k`）を使っています。生成器を足すときは `GENERATORS` の**末尾**に追加し、既存のデータが変わらないようにします。
 
 ### 色（`docs/*/color.md`）
 
 - パレットを足したり変えたりしたら、`figrecipes check-colors <name>` を実行し、結果を `docs/en/color.md` と `docs/ja/color.md` の表に反映します。表は手で書かず、スクリプトの出力から作ります。
-- **淡くした色は別に検査します。** 濃い色で通ったパレットでも、白と混ぜると FAIL することがあります（`okabe_ito4` を 55% にすると FAIL）。塗りには、検査に通った淡い組（`cat4_light` など）を使うか、塗りを補助的な手がかりにとどめます。
-- 色だけを区別の手がかりにしません。位置・直接のラベル・マーカーの形・線種・ハッチのどれかを併用します。
-- 透過（alpha）ではなく、`opaque_over_white()` / `fr_opaque()` で事前に合成した不透明色を使います。
-- `pastel4`、`fourtone_light`、`dark2_6` は**悪い例**として残しているパレットです。レシピでは使わず、削除もしないでください。
+- `pastel4`、`fourtone_light`、`dark2_6` は**悪い例**として残しているパレットです。削除しないでください（`docs/*/color.md` の教訓の例として使っています）。淡くした `okabe_ito4`（55%）が FAIL することも同じ節に書いています。
 - 色覚チェックの模擬（Machado 2009）と色差（CIEDE2000）は、R の `colorspace` と Sharma ら（2005）の検算値に一致することを確かめてあります。計算を変えたら、同じ照合をやり直してください。
-
-### 描き方（`docs/*/layout.md`）
-
-- ジッターは**横方向だけ**です。整数の尺度（リッカート、回数）は、乱数ではなく決まったパターンで横に並べます（レシピ 14）。
-- R で線と点の両方をジッターさせるときは、`position_jitter(seed=)` を層ごとに使わず、ずらした x を列としてデータに持たせます（層ごとに行の順序が違うと、ずれが一致しない）。
-- 箱ひげ図に点を重ねるときは、外れ値を二重に描かないようにします（`showfliers=False` / `outlier.shape = NA`）。
-- 図の中にタイトルは入れません。誤差線の種類、*n*、印の意味はキャプションに書く前提です。レシピの docstring とコメントには「何をなぜそうしたか」を書きます。
-- 誤差線は、参加者内の計画なら Cousineau–Morey の参加者内 CI（`fs.within_ci` / `fr_within_ci`）を使います。天井付近の割合では SD を使います。
 
 ### フォント（`docs/*/fonts.md`）
 
 - matplotlib は `pdf.fonttype = 42` を保ちます（Type 3 にしない）。確認は `pdffonts out/python/ja/<name>.pdf` で行います。
-- R の出力と文字幅の計測は、必ず Cairo の装置（`cairo_pdf`、`png(type = "cairo")`）で行います。既定の `pdf()` 装置はヒラギノの字幅を測れません。`fr_save()` を使えば満たされます。
-- 日本語フォントは環境ごとに候補を順に探します（macOS はヒラギノ、Linux は Noto Sans CJK JP / IPAex、Windows は游ゴシック）。特定の環境にしかないフォントを決め打ちしないでください。
+- `fr_save()` は Cairo の装置（`cairo_pdf`、`png(type = "cairo")`）で書きます。既定の `pdf()` 装置はヒラギノの字幅を測れないので、変えないでください。
+- 日本語フォントの候補（macOS はヒラギノ、Linux は Noto Sans CJK JP / IPAex、Windows は游ゴシック）は `style.py` と `style.R` の両方にあります。片方だけを変えないでください。
 
 ## 利用者のデータで図を作るとき
 
-1. データの形（ロング形式か、参加者 ID の列、測定値の列、要因の列）を確かめます。ワイド形式なら、まずロング形式に変換します（`multi_measure.csv` のような指標間の相関を見る場合を除く）。
-2. `figrecipes suggest <csv> --y <測定値> --x <要因...> [--id <参加者ID>]` を実行し、推薦と理由を利用者に示します。推薦は最初の見立てにすぎません。利用者の問い（例：交互作用を見たい）に合わなければ、`choosing-a-chart.md` の「選び方を変えるべき場合」に沿って別の図を提案します。
-3. `figrecipes add <番号>`（R は `figrecipes::fr_add_recipe("<番号>")`）でレシピを利用者のプロジェクトの `figures/` にコピーし、列名・`ORDER`・ラベルのキーを利用者のデータに合わせます。`--data my.csv` で利用者のデータを渡します。
-4. 色や文字を変えたいと言われたら、`figrecipes init-style` で `figures/style/` を作り、変える行だけを残して書き換えます。色を変えたら `figrecipes check-colors` に通してから使います。
+上の `templates/CLAUDE.md` の「新しい図を作るとき」に従います。作業は利用者のプロジェクトで行い、このリポジトリには利用者のデータを置きません。
 
 ## レシピを追加するとき
 

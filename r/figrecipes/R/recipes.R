@@ -29,7 +29,10 @@ fr_list_recipes <- function(lang = NULL) {
 # レシピとサンプルデータを手元にコピーする。
 #   fr_add_recipe("01")                    # figures/01_box_within.R と figures/data/ を作る
 #   fr_add_recipe(c("05", "10"), to = "R/figures")
-fr_add_recipe <- function(recipes, to = "figures", data = TRUE, overwrite = FALSE, lang = NULL) {
+# claude = TRUE なら、作図ルールを <to>/CLAUDE.md としてコピーする（Claude Code が読む）。
+# 利用者が書き換えるので、すでにあれば上書きしない。
+fr_add_recipe <- function(recipes, to = "figures", data = TRUE, overwrite = FALSE,
+                          claude = TRUE, lang = NULL) {
   dir.create(to, recursive = TRUE, showWarnings = FALSE)
   copied <- character()
   for (name in recipes) {
@@ -59,6 +62,11 @@ fr_add_recipe <- function(recipes, to = "figures", data = TRUE, overwrite = FALS
         message(.fr_m(lang, "サンプルデータ: ", "sample data: "), dd)
       }
     }
+  }
+  cm <- file.path(to, "CLAUDE.md")
+  if (length(copied) && claude && !file.exists(cm)) {
+    file.copy(.fr_ext("templates", "CLAUDE.md"), cm)
+    message(.fr_m(lang, "作図ルール（Claude Code 用）: ", "figure rules (for Claude Code): "), cm)
   }
   if (length(copied)) {
     f <- copied[[1]]

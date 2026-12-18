@@ -48,6 +48,13 @@ Then edit the column names, `ORDER` (level order) and label keys in the copied
 recipe to match your data. Without `--data` it draws the sample data, so you
 can see the shape first. Without `--lang` it writes both languages.
 
+`figures/CLAUDE.md` is copied along with the recipes. It holds the figure rules
+(colour-vision check, checking both languages, error bars, fonts, ...), and
+[Claude Code](https://claude.com/claude-code) follows them when it makes or
+edits figures there. Edit it as you like (later `add` calls do not overwrite
+it); skip it with `--no-claude` (R: `claude = FALSE`) or just delete it. The
+rules are written in Japanese.
+
 To change colours or text, run `figrecipes init-style` (R:
 `figrecipes::fr_init_style()`). It creates `figures/style/palettes.csv` and
 `labels.csv`; keep and edit only the rows you want to change. Only the palette

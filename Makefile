@@ -24,14 +24,16 @@ python:
 
 # R パッケージは自分のディレクトリの外を参照できないので、正本（style/、data/、recipes/r/）を写す
 sync-r:
-	mkdir -p $(RPKG)/inst/extdata/style $(RPKG)/inst/extdata/data $(RPKG)/inst/recipes
+	mkdir -p $(RPKG)/inst/extdata/style $(RPKG)/inst/extdata/data $(RPKG)/inst/extdata/templates $(RPKG)/inst/recipes
 	cp style/palettes.csv style/labels.csv $(RPKG)/inst/extdata/style/
+	cp templates/CLAUDE.md $(RPKG)/inst/extdata/templates/
 	rm -f $(RPKG)/inst/extdata/data/*.csv && cp data/*.csv $(RPKG)/inst/extdata/data/
 	rm -f $(RPKG)/inst/recipes/*.R && cp recipes/r/[0-9]*.R $(RPKG)/inst/recipes/
 
 # 写しが正本とずれていないか（コミット前に実行する）
 check-sync:
 	@diff -r -q style $(RPKG)/inst/extdata/style
+	@diff -r -q templates $(RPKG)/inst/extdata/templates
 	@diff -q <(ls data/*.csv | xargs -n1 basename) <(ls $(RPKG)/inst/extdata/data/*.csv | xargs -n1 basename)
 	@for f in data/*.csv; do cmp -s $$f $(RPKG)/inst/extdata/data/$$(basename $$f) || { echo "differs: $$f"; exit 1; }; done
 	@for f in recipes/r/[0-9]*.R; do cmp -s $$f $(RPKG)/inst/recipes/$$(basename $$f) || { echo "differs: $$f"; exit 1; }; done

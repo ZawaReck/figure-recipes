@@ -27,7 +27,8 @@ def _assets(kind: str) -> Path:
     p = pkg / "_assets" / kind
     if p.is_dir():
         return p
-    return pkg.parents[1] / {"style": "style", "data": "data", "recipes": "recipes/python"}[kind]
+    return pkg.parents[1] / {"style": "style", "data": "data", "recipes": "recipes/python",
+                             "templates": "templates"}[kind]
 
 
 def _recipes() -> list[Path]:
@@ -97,6 +98,8 @@ def cmd_add(a) -> int:
                 dd.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(_assets("data") / csv, dd)
                 print(("サンプルデータ: " if ja else "sample data: ") + str(dd))
+    if copied and not a.no_claude:
+        _copy_claude_md(dest, ja)
     if copied:
         first = copied[0]
         print()
@@ -113,6 +116,15 @@ def cmd_add(a) -> int:
             print("  Edit the column names, ORDER and label keys to match your data.")
             print("  To change colours or labels: figrecipes init-style --to " + str(dest))
     return status
+
+
+def _copy_claude_md(dest: Path, ja: bool) -> None:
+    # Claude Code は figures/ の下のファイルを扱うときにこれを読む。利用者が書き換えるので上書きしない
+    target = dest / "CLAUDE.md"
+    if target.exists():
+        return
+    shutil.copy2(_assets("templates") / "CLAUDE.md", target)
+    print(("作図ルール（Claude Code 用）: " if ja else "figure rules (for Claude Code): ") + str(target))
 
 
 def cmd_init_style(a) -> int:
@@ -161,6 +173,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("recipes", nargs="+", help="番号（01）または名前（01_box_within）")
     p.add_argument("--to", default="figures", help="コピー先（既定 figures/）")
     p.add_argument("--no-data", action="store_true", help="サンプルデータをコピーしない")
+    p.add_argument("--no-claude", action="store_true",
+                   help="作図ルール（<コピー先>/CLAUDE.md）をコピーしない")
     p.add_argument("--force", action="store_true", help="同名のファイルを上書きする")
     common(p)
     p.set_defaults(func=cmd_add)
