@@ -1,11 +1,9 @@
-"""Slopegraph: one line per participant between two time points.
+"""スロープグラフ: 2 時点の間を参加者ごとに 1 本の線で結ぶ。
 
-Data: data/pre_post.csv  (participant, time pre/post, value).
+データ: data/pre_post.csv  (participant, time pre/post, value)。
 
-- Shows whether the change is consistent across people, which a pair of boxes
-  cannot show.
-- Individual lines grey, the mean line thick and coloured, the mean change
-  written next to it.
+- 変化が人によらず一貫しているかを示せる。これは 2 つの箱では示せない。
+- 個人の線は灰色、平均の線は太く色つきにし、その横に平均の変化量を書く。
 """
 import pandas as pd
 

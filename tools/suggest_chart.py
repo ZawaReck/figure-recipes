@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Suggest a recipe from the shape of a CSV file.
+"""CSV ファイルの形からレシピを提案する。
 
-Looks at the columns you name (or guesses them), classifies the measure and
-the design, and prints the recommended recipe, alternatives and the reasons.
-The rules are the ones written out in docs/<lang>/choosing-a-chart.md; this
-script is a first guess, not a decision - read the reasons.
+指定した列（指定がなければ推測した列）を見て、測定値の種類と計画を分類し、
+推奨するレシピ、代案、その理由を表示する。判定規則は docs/<lang>/choosing-a-chart.md に
+書いたものと同じ。このスクリプトの結果は最初の見当であって決定ではない。理由を読むこと。
 
     python tools/suggest_chart.py data/within_subject.csv --y score --x condition
-    python tools/suggest_chart.py my.csv --y rt --x cond --id subj --lang ja
-    python tools/suggest_chart.py data/multi_measure.csv          # no --y: wide table
+    python tools/suggest_chart.py my.csv --y rt --x cond --id subj --lang en
+    python tools/suggest_chart.py data/multi_measure.csv          # --y なし：wide 形式の表
     python tools/suggest_chart.py data/events.csv --start start_s --end end_s
 """
 from __future__ import annotations
@@ -111,7 +110,7 @@ def classify_measure(s: pd.Series, df: pd.DataFrame, id_col: str | None, x_cols:
     if is_int and s.min() >= 1 and s.max() <= 11 and s.nunique() <= 11:
         k = int(s.max())
         if id_col and set(s.unique()) == set(range(1, k + 1)):
-            # a ranking: within each participant the values are exactly 1..k
+            # 順位データ：各参加者の中で値がちょうど 1..k になっている
             by = df.groupby(id_col)[s.name].apply(lambda v: sorted(v) == list(range(1, k + 1)))
             if by.all():
                 return "rank", {"k": k}
@@ -120,8 +119,8 @@ def classify_measure(s: pd.Series, df: pd.DataFrame, id_col: str | None, x_cols:
         return "count", {}
     if s.min() < 0 < s.max() and abs(s.mean()) < s.std():
         return "signed", {}
-    # 0.7 rather than 1: a log-normal with a typical spread for durations already
-    # looks clearly skewed on a linear axis at skewness ~0.8.
+    # 1 ではなく 0.7 にする。所要時間によくある広がりの対数正規分布は、
+    # 歪度 0.8 程度でも線形軸ではすでにはっきり歪んで見える。
     if s.min() > 0 and s.skew() > 0.7:
         return "skew", {"s": float(s.skew())}
     return "continuous", {}
@@ -143,7 +142,7 @@ def suggest(df: pd.DataFrame, y: str | None, xs: list[str], id_col: str | None,
     cat_x = [x for x in xs if not pd.api.types.is_numeric_dtype(df[x]) or df[x].nunique() <= 8]
     num_x = [x for x in xs if x not in cat_x]
 
-    # measure types that decide the chart whatever the design
+    # 計画によらず図が決まる測定値の種類
     if kind == "rank":
         return Suggestion("10", [], reasons)
     if kind == "likert":
@@ -205,15 +204,15 @@ def suggest(df: pd.DataFrame, y: str | None, xs: list[str], id_col: str | None,
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("csv")
-    ap.add_argument("--y", help="the measure (one column)")
-    ap.add_argument("--x", nargs="*", default=[], help="grouping / predictor columns")
-    ap.add_argument("--id", help="participant id column (guessed if omitted)")
-    ap.add_argument("--start", help="interval start column (timeline)")
-    ap.add_argument("--end", help="interval end column (timeline)")
-    ap.add_argument("--lang", default="en", choices=["en", "ja"])
+    ap.add_argument("--y", help="測定値の列（1 列）")
+    ap.add_argument("--x", nargs="*", default=[], help="群分け・説明変数の列")
+    ap.add_argument("--id", help="参加者 ID の列（省略時は推測）")
+    ap.add_argument("--start", help="区間の開始の列（タイムライン）")
+    ap.add_argument("--end", help="区間の終了の列（タイムライン）")
+    ap.add_argument("--lang", default="ja", choices=["ja", "en"], help="出力の言語（既定 ja）")
     a = ap.parse_args(argv)
 
-    df = pd.read_csv(a.csv, keep_default_na=False, na_values=[""])   # "None" stays a string
+    df = pd.read_csv(a.csv, keep_default_na=False, na_values=[""])   # "None" を文字列のまま残す
     id_col = a.id or guess_id(df)
     s = suggest(df, a.y, a.x, id_col, a.start, a.end)
 

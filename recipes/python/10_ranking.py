@@ -1,12 +1,11 @@
-"""Ranking data: how many participants put each option at each rank.
+"""順位データ: 各選択肢を各順位に置いた参加者の数。
 
-Data: data/ranking.csv  (participant, option, rank 1 = best). Each
-participant's ranks must be a permutation of 1..k; rows that are not are
-dropped with a warning.
+データ: data/ranking.csv  (participant, option, rank 1 = best)。各参加者の順位は
+1..k の順列でなければならない。そうでない行は警告を出して除く。
 
-- Horizontal stacked bars, rank 1 on the left, one bar per option.
-- Options sorted by mean rank, best on top.
-- A diverging palette (good = green, bad = brown) reads in hue and lightness.
+- 横向きの積み上げ棒。1 位が左、選択肢ごとに 1 本。
+- 選択肢は平均順位で並べ、最良を一番上に。
+- 発散型パレット（良 = 緑、悪 = 茶）は色相と明度の両方で読める。
 """
 import warnings
 

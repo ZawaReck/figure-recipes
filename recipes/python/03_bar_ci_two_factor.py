@@ -1,13 +1,13 @@
-"""Grouped bars with within-participant 95 % CIs for a two-factor design.
+"""2 要因計画の、参加者内 95% CI つきグループ化棒グラフ。
 
-Data: data/two_factor_within.csv  (participant, factor_a, factor_b, value).
+データ: data/two_factor_within.csv  (participant, factor_a, factor_b, value)。
 
-- Colour hue encodes one factor; the other factor is on the x axis.
-- Error bars are Cousineau-Morey within-participant CIs: the participants'
-  overall level is removed, which is what a within-participant test compares.
-  Say which interval you drew in the caption (CI vs SD vs SE).
-- Bars start at zero. If zero is not meaningful for the measure, use the
-  interaction plot (04) instead of bars.
+- 色相で一方の要因を表し、もう一方の要因を x 軸に置く。
+- エラーバーは Cousineau-Morey の参加者内 CI。参加者ごとの全体的な水準を取り除いて
+  おり、これは参加者内の検定が比較しているものに当たる。どの区間を描いたか
+  （CI か SD か SE か）をキャプションに書く。
+- 棒はゼロから始まる。その指標でゼロに意味がなければ、棒ではなく交互作用図
+  （04）を使う。
 """
 import numpy as np
 import pandas as pd

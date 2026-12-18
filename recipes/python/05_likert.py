@@ -1,22 +1,20 @@
-"""Likert responses: diverging stacked bars centred on the neutral answer.
+"""リッカート尺度の回答: 中立の回答を中心にした発散型の積み上げ棒グラフ。
 
-Data: data/likert.csv  (participant, condition, item, response 1-7).
+データ: data/likert.csv  (participant, condition, item, response 1-7)。
 
-Two variants are written:
-- 05_likert_diverging: bars centred on the middle of the neutral category,
-  disagreement to the left, agreement to the right. Best for comparing the
-  balance of opinion across rows.
-- 05_likert_stacked: plain 100 % stacked bars, 1 on the left, 7 on the right.
-  Easier to read off a single category's share.
+2 種類を書き出す。
+- 05_likert_diverging: 中立カテゴリの中央を中心にした棒。否定は左、肯定は右。
+  行どうしで賛否のバランスを比べるのに最適。
+- 05_likert_stacked: ふつうの 100% 積み上げ棒。1 が左、7 が右。
+  1 つのカテゴリの割合を読み取りやすい。
 
-Rules kept in both
-- Every scale point is a level even if nobody chose it, so colours never shift
-  between rows and the legend always shows all seven.
-- Colours come from a diverging palette with a light grey neutral; the two
-  ends are the darkest.
-- Thin white separators instead of black outlines: seven outlined segments
-  per row get busy.
-- Legend in one row on top, with only the end points and the midpoint labelled.
+両方で守っているルール
+- 誰も選ばなかった尺度点も水準として残す。行の間で色がずれず、凡例には常に
+  7 つすべてが出る。
+- 色は中立が薄い灰色の発散型パレットから取り、両端がもっとも濃い。
+- 黒い枠線ではなく細い白の区切り線を使う。1 行に枠線つきの区画が 7 つ並ぶと
+  煩雑になる。
+- 凡例は上に 1 行で置き、ラベルは両端と中点にだけつける。
 """
 import numpy as np
 import pandas as pd
@@ -50,7 +48,7 @@ def draw(lang, centred):
     tab = shares(df)
     pal = fs.palette("likert7")
     rows = [(i, c) for i in ITEMS for c in CONDS]
-    # one gap between items; first item on top
+    # 項目の間に 1 つ隙間を入れ、最初の項目を一番上に
     ypos, y = [], 0.0
     for k, (i, c) in enumerate(rows):
         if k and c == CONDS[0]:
@@ -69,7 +67,7 @@ def draw(lang, centred):
                         fontsize=fs.BASE_PT - 1.5, color=fs.text_color_on(col))
             left += val
     ax.set_yticks(ypos, [fs.t(c, lang) for _, c in rows], fontsize=fs.BASE_PT - 1)
-    for i in ITEMS:   # item label once per block, left of the condition labels
+    for i in ITEMS:   # 項目ラベルはブロックごとに 1 回、条件ラベルの左に
         yy = ypos[[k for k, r in enumerate(rows) if r[0] == i]].mean()
         ax.annotate(fs.t(i, lang), xy=(0, yy), xycoords=("axes fraction", "data"),
                     xytext=(-40 if lang == "en" else -34, 0), textcoords="offset points",

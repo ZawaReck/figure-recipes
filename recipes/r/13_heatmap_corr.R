@@ -1,5 +1,5 @@
-# Correlation heat map, lower triangle, fixed -1..1 diverging scale centred on 0.
-# Data: data/multi_measure.csv (participant, m1..m6), wide format.
+# 相関のヒートマップ。下三角のみ、0 を中心とする -1〜1 固定の発散型スケール。
+# データ：data/multi_measure.csv（participant, m1..m6）、wide 形式。
 here <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f)) dirname(normalizePath(f)) else getwd()

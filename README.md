@@ -35,7 +35,7 @@ R では `ggplot2`、`dplyr`、`tidyr`、`scales` を使います（`colorspace`
 ## どの図を使うか
 
 ```bash
-python tools/suggest_chart.py data/within_subject.csv --y score --x condition --lang ja
+python tools/suggest_chart.py data/within_subject.csv --y score --x condition
 # 推奨: 01_box_within  -  箱ひげ図＋個人の点と線（参加者内）
 #   代案: 04_interaction  -  交互作用プロット（平均と CI の折れ線）
 # 理由:

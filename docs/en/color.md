@@ -16,6 +16,8 @@ python tools/colorcheck.py "#E69F00,#56B4E9,#009E73"   # your own colours
 python tools/colorcheck.py cat4 --preview cat4.png     # swatches as each vision type sees them
 ```
 
+The report is in Japanese by default; add `--lang en` for English.
+
 For each palette the script:
 
 1. **Simulates CVD**: protanopia, deuteranopia and tritanopia with the

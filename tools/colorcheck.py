@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
-"""Check a categorical palette for colour-vision-deficiency (CVD) safety.
+"""カテゴリ用パレットが色覚多様性（CVD）に対して安全かを検査する。
 
-For each palette the script
+パレットごとに次を行う。
 
-1. simulates protan / deutan / tritan vision (Machado, Oliveira & Fernandes 2009,
-   severity 1.0, applied in linear RGB),
-2. computes CIEDE2000 colour differences between every pair of colours, both in
-   normal vision and in each simulation,
-3. checks lightness spread (a figure printed in greyscale or seen by a viewer
-   with achromatopsia only keeps L*), and
-4. checks contrast of each colour against the background (WCAG 2.x 1.4.11 asks
-   for 3:1 for graphical objects).
+1. P 型・D 型・T 型の見え方をシミュレートする（Machado, Oliveira & Fernandes 2009、
+   重症度 1.0、線形 RGB で適用）。
+2. すべての色の組について、通常の見え方と各シミュレーションのそれぞれで
+   CIEDE2000 色差を計算する。
+3. 明度の散らばりを検査する（グレースケールで印刷した図や、全色盲の人が見る図では
+   L* しか残らない）。
+4. 各色と背景のコントラストを検査する（WCAG 2.x 1.4.11 はグラフィック要素に
+   3:1 を求める）。
 
-It prints a table, exits 1 if any pair fails, and can write a preview PNG.
+表を表示し、不合格の組が 1 つでもあれば終了コード 1 を返す。プレビュー PNG も書き出せる。
 
-The thresholds are pragmatic defaults, not a standard: Adobe Color's
-accessibility tool (https://color.adobe.com/create/color-accessibility) uses
-its own unpublished rule, so cross-check there as well. See docs/*/color.md.
+しきい値は実用上の既定値であって規格ではない。Adobe Color のアクセシビリティツール
+（https://color.adobe.com/create/color-accessibility）は独自の非公開の基準を使うので、
+そちらでも照合すること。docs/*/color.md を参照。
 
-Usage:
-    python tools/colorcheck.py                      # every palette in style/palettes.csv
-    python tools/colorcheck.py okabe_ito            # one palette by name
-    python tools/colorcheck.py "#E69F00,#56B4E9"    # ad-hoc hex list
+使い方:
+    python tools/colorcheck.py                      # style/palettes.csv の全パレット
+    python tools/colorcheck.py okabe_ito            # 名前で 1 つのパレットを指定
+    python tools/colorcheck.py "#E69F00,#56B4E9"    # その場で指定する hex のリスト
     python tools/colorcheck.py okabe_ito --preview out.png
+    python tools/colorcheck.py okabe_ito --lang en  # 英語で表示
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 PALETTES_CSV = ROOT / "style" / "palettes.csv"
 
-# Machado et al. (2009), severity 1.0. Rows map linear RGB -> simulated linear RGB.
+# Machado et al. (2009)、重症度 1.0。線形 RGB をシミュレート後の線形 RGB に写す行列。
 CVD_MATRICES = {
     "protan": np.array([
         [0.152286, 1.052583, -0.204868],
@@ -56,16 +57,16 @@ CVD_MATRICES = {
     ]),
 }
 
-# Default thresholds (CIEDE2000). Below FAIL two colours are easily confused;
-# between FAIL and WARN they are distinguishable side by side but not when
-# they are small, thin or far apart (points, lines, legend keys).
+# 既定のしきい値（CIEDE2000）。FAIL 未満では 2 色を取り違えやすい。
+# FAIL 以上 WARN 未満では、並べれば区別できるが、小さい・細い・離れている場合
+# （点、線、凡例のキー）には区別できない。
 DE_FAIL = 6.0
 DE_WARN = 12.0
-L_SPREAD_WARN = 8.0       # min L* gap between neighbours, for greyscale reading
-CONTRAST_MIN = 3.0        # WCAG 1.4.11 non-text contrast
+L_SPREAD_WARN = 8.0       # グレースケールで読むための、隣り合う色の L* の最小差
+CONTRAST_MIN = 3.0        # WCAG 1.4.11 の非テキストのコントラスト
 
 
-# --------------------------------------------------------------------- colour maths
+# --------------------------------------------------------------------- 色の計算
 def hex_to_rgb(h: str) -> np.ndarray:
     h = h.strip().lstrip("#")
     if len(h) != 6:
@@ -101,7 +102,7 @@ def rgb_to_lab(rgb: np.ndarray) -> np.ndarray:
         [0.2126729, 0.7151522, 0.0721750],
         [0.0193339, 0.1191920, 0.9503041],
     ])
-    xyz = lin @ m.T / np.array([0.95047, 1.0, 1.08883])  # D65 white
+    xyz = lin @ m.T / np.array([0.95047, 1.0, 1.08883])  # D65 の白色点
     eps, k = 216 / 24389, 24389 / 27
     f = np.where(xyz > eps, np.cbrt(xyz), (k * xyz + 16) / 116)
     L = 116 * f[..., 1] - 16
@@ -164,7 +165,7 @@ def contrast_ratio(rgb1: np.ndarray, rgb2: np.ndarray) -> float:
     return (l1 + 0.05) / (l2 + 0.05)
 
 
-# --------------------------------------------------------------------- palettes
+# --------------------------------------------------------------------- パレット
 def load_palettes() -> tuple[dict[str, list[str]], dict[str, str]]:
     pals: dict[str, list[str]] = {}
     kinds: dict[str, str] = {}
@@ -184,7 +185,7 @@ def resolve(spec: str, pals: dict[str, list[str]]) -> tuple[str, list[str]]:
     return "custom", ["#" + c.lstrip("#").upper() for c in cols]
 
 
-# --------------------------------------------------------------------- report
+# --------------------------------------------------------------------- レポート
 def check(name: str, colours: list[str], kind: str = "qualitative", background: str = "#FFFFFF",
           de_fail: float = DE_FAIL, de_warn: float = DE_WARN) -> dict:
     rgb = [hex_to_rgb(c) for c in colours]
@@ -199,10 +200,9 @@ def check(name: str, colours: list[str], kind: str = "qualitative", background: 
             out["pairs"].append((kind, i, j, de, status))
             out["fail"] |= status == "FAIL"
             out["warn"] |= status == "warn"
-    # Lightness. A sequential palette must step in L* in its own order, or it
-    # cannot be read in greyscale. Qualitative and diverging palettes are only
-    # reported (a diverging palette deliberately pairs equal lightness on both
-    # sides): there, add markers / hatching / direct labels if print matters.
+    # 明度。連続型パレットは自身の並び順で L* が段階的に変わらないと、グレースケールで
+    # 読めない。カテゴリ型と発散型のパレットは報告するだけにする（発散型は両側で同じ明度を
+    # 意図的に対にしている）。これらで印刷が重要なら、マーカー・ハッチング・直接ラベルを足す。
     L = [rgb_to_lab(c)[0] for c in rgb]
     if kind == "sequential":
         for i in range(len(L) - 1):
@@ -221,21 +221,52 @@ def check(name: str, colours: list[str], kind: str = "qualitative", background: 
     return out
 
 
-def print_report(r: dict, verbose: bool = False) -> None:
+# 表示するメッセージ（日本語・英語）。FAIL / warn / ok / info / PASS は grep で探せるよう、
+# どちらの言語でもそのまま残す。
+MSG = {
+    "ja": {
+        "pass_warn": "PASS（警告あり）",
+        "header": "\n== {name}  [{kind}]  （{n} 色）  ->  {verdict}",
+        "min_de": "   見え方ごとの最小 ΔE2000:",
+        "below": "   しきい値を下回る組:",
+        "grey_seq": "   warn グレースケール：隣り合う段の差が ΔL*={th} 未満:",
+        "grey_info": "   info グレースケール：グレーで印刷すると似て見える"
+                     "（重要ならマーカー・ハッチング・直接ラベルを使う）:",
+        "contrast": "   背景とのコントラストが {th}:1 未満（マークに枠線をつけるか、線・点なら色を濃くする）:",
+        "preview": "\nプレビューを {path} に書き出した",
+        "adobe": "\nhttps://color.adobe.com/create/color-accessibility でも手作業で照合すること",
+    },
+    "en": {
+        "pass_warn": "PASS (with warnings)",
+        "header": "\n== {name}  [{kind}]  ({n} colours)  ->  {verdict}",
+        "min_de": "   min ΔE2000 per vision type:",
+        "below": "   pairs below threshold:",
+        "grey_seq": "   warn greyscale: adjacent steps closer than ΔL*={th}:",
+        "grey_info": "   info greyscale: these look alike when printed in grey"
+                     " (use markers / hatching / direct labels if that matters):",
+        "contrast": "   contrast vs background < {th}:1 (outline the mark, or darken it for lines/points):",
+        "preview": "\npreview written to {path}",
+        "adobe": "\nCross-check by hand at https://color.adobe.com/create/color-accessibility",
+    },
+}
+
+
+def print_report(r: dict, verbose: bool = False, lang: str = "ja") -> None:
+    m = MSG[lang]
     cs = r["colours"]
-    verdict = "FAIL" if r["fail"] else ("PASS (with warnings)" if r["warn"] else "PASS")
-    print(f"\n== {r['name']}  [{r['kind']}]  ({len(cs)} colours)  ->  {verdict}")
+    verdict = "FAIL" if r["fail"] else (m["pass_warn"] if r["warn"] else "PASS")
+    print(m["header"].format(name=r["name"], kind=r["kind"], n=len(cs), verdict=verdict))
     print("   " + "  ".join(f"[{i}]{c}" for i, c in enumerate(cs)))
     worst: dict[str, tuple] = {}
     for kind, i, j, de, st in r["pairs"]:
         if kind not in worst or de < worst[kind][2]:
             worst[kind] = (i, j, de, st)
-    print("   min ΔE2000 per vision type:")
+    print(m["min_de"])
     for kind, (i, j, de, st) in worst.items():
         print(f"     {kind:<7} {de:6.1f}  [{i}] vs [{j}]  {st}")
     flagged = [p for p in r["pairs"] if p[4] != "ok"]
     if flagged:
-        print("   pairs below threshold:")
+        print(m["below"])
         for kind, i, j, de, st in sorted(flagged, key=lambda p: p[3]):
             print(f"     {st:<4} {kind:<7} [{i}]{cs[i]} vs [{j}]{cs[j]}  ΔE={de:.1f}")
     if verbose:
@@ -244,20 +275,19 @@ def print_report(r: dict, verbose: bool = False) -> None:
     low_l = [x for x in r["lightness"] if x[3] != "ok"]
     if low_l:
         if r["kind"] == "sequential":
-            print(f"   warn greyscale: adjacent steps closer than ΔL*={L_SPREAD_WARN}:")
+            print(m["grey_seq"].format(th=L_SPREAD_WARN))
         else:
-            print("   info greyscale: these look alike when printed in grey"
-                  " (use markers / hatching / direct labels if that matters):")
+            print(m["grey_info"])
         for ia, ib, gap, _ in low_l:
             print(f"     [{ia}]{cs[ia]} vs [{ib}]{cs[ib]}  ΔL*={gap:.1f}")
     low_c = [x for x in r["contrast"] if x[2] != "ok"]
     if low_c:
-        print(f"   contrast vs background < {CONTRAST_MIN}:1 (outline the mark, or darken it for lines/points):")
+        print(m["contrast"].format(th=CONTRAST_MIN))
         for i, cr, _ in low_c:
             print(f"     [{i}]{cs[i]}  {cr:.2f}:1")
 
 
-def preview(results: list[dict], path: Path) -> None:
+def preview(results: list[dict], path: Path, lang: str = "ja") -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -282,19 +312,20 @@ def preview(results: list[dict], path: Path) -> None:
         ax.axis("off")
     fig.tight_layout()
     fig.savefig(path, dpi=200)
-    print(f"\npreview written to {path}")
+    print(MSG[lang]["preview"].format(path=path))
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("palettes", nargs="*", help="palette names from style/palettes.csv, or comma-separated hex")
-    ap.add_argument("--background", default="#FFFFFF")
+    ap.add_argument("palettes", nargs="*", help="style/palettes.csv のパレット名、またはカンマ区切りの hex")
+    ap.add_argument("--background", default="#FFFFFF", help="背景色（既定 #FFFFFF）")
     ap.add_argument("--kind", default="qualitative", choices=["qualitative", "sequential", "diverging"],
-                    help="palette type for an ad-hoc hex list (affects the greyscale rule)")
-    ap.add_argument("--fail", type=float, default=DE_FAIL, help=f"ΔE2000 fail threshold (default {DE_FAIL})")
-    ap.add_argument("--warn", type=float, default=DE_WARN, help=f"ΔE2000 warn threshold (default {DE_WARN})")
-    ap.add_argument("--preview", type=Path, help="write a swatch PNG of every simulation")
-    ap.add_argument("-v", "--verbose", action="store_true", help="list every pair")
+                    help="その場で指定した hex のリストのパレット種別（グレースケールの判定規則が変わる）")
+    ap.add_argument("--fail", type=float, default=DE_FAIL, help=f"ΔE2000 の FAIL のしきい値（既定 {DE_FAIL}）")
+    ap.add_argument("--warn", type=float, default=DE_WARN, help=f"ΔE2000 の warn のしきい値（既定 {DE_WARN}）")
+    ap.add_argument("--preview", type=Path, help="全シミュレーションの色見本 PNG を書き出す")
+    ap.add_argument("-v", "--verbose", action="store_true", help="すべての組を表示する")
+    ap.add_argument("--lang", default="ja", choices=["ja", "en"], help="出力の言語（既定 ja）")
     a = ap.parse_args(argv)
 
     pals, kinds = load_palettes()
@@ -303,11 +334,11 @@ def main(argv: list[str] | None = None) -> int:
     for s in specs:
         name, cols = resolve(s, pals)
         r = check(name, cols, kinds.get(name, a.kind), a.background, a.fail, a.warn)
-        print_report(r, a.verbose)
+        print_report(r, a.verbose, a.lang)
         results.append(r)
     if a.preview:
-        preview(results, a.preview)
-    print("\nCross-check by hand at https://color.adobe.com/create/color-accessibility")
+        preview(results, a.preview, a.lang)
+    print(MSG[a.lang]["adobe"])
     return 1 if any(r["fail"] for r in results) else 0
 
 

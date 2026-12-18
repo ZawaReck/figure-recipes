@@ -1,12 +1,12 @@
-# Shared style for the ggplot2 recipes.
+# ggplot2 レシピで共通に使うスタイル。
 #
-# Every recipe starts with
+# どのレシピも次の形で始まる。
 #
 #   here <- ...; source(file.path(here, "theme.R"))
 #   for (lang in fr_langs()) { ...; fr_save(p, "name", lang, w_mm, h_mm) }
 #
-# Only ggplot2, dplyr, tidyr and colorspace (optional) are needed; palettes and
-# labels are read from style/*.csv with base R, so no JSON/YAML package.
+# 必要なのは ggplot2、dplyr、tidyr と colorspace（任意）だけ。パレットとラベルは
+# base R で style/*.csv から読むので、JSON/YAML のパッケージは要らない。
 
 suppressPackageStartupMessages({
   library(ggplot2)
@@ -17,12 +17,12 @@ suppressPackageStartupMessages({
 FR_ROOT <- normalizePath(file.path(here, "..", ".."))
 FR_DATA <- file.path(FR_ROOT, "data")
 
-# ------------------------------------------------------------------ sizes (mm / pt)
-FR_COL_MM  <- 84    # one column of a two-column layout
-FR_FULL_MM <- 172   # full text width
+# ------------------------------------------------------------------ サイズ（mm / pt）
+FR_COL_MM  <- 84    # 2 段組みの 1 段分
+FR_FULL_MM <- 172   # 本文の全幅
 FR_BASE_PT <- 7
 
-# ------------------------------------------------------------------ language
+# ------------------------------------------------------------------ 言語
 fr_langs <- function() {
   a <- commandArgs(trailingOnly = TRUE)
   v <- sub("^--lang=", "", a[grepl("^--lang=", a)])
@@ -30,7 +30,7 @@ fr_langs <- function() {
   if (v == "both") c("en", "ja") else v
 }
 
-# Japanese font by platform; override with options(figrecipes.font_ja = "...").
+# 日本語フォントは OS ごとに選ぶ。options(figrecipes.font_ja = "...") で上書きできる。
 fr_font <- function(lang, bold = FALSE) {
   if (lang != "ja") return(getOption("figrecipes.font_en", "Helvetica"))
   f <- getOption("figrecipes.font_ja", switch(
@@ -38,11 +38,11 @@ fr_font <- function(lang, bold = FALSE) {
     Darwin  = "Hiragino Sans",
     Windows = "Yu Gothic",
     "Noto Sans CJK JP"))
-  # fontface = "bold" stays at W3 for Hiragino: ask for the W6 family by name.
+  # Hiragino では fontface = "bold" でも W3 のままなので、W6 のファミリーを名前で指定する。
   if (bold && f == "Hiragino Sans") "Hiragino Sans W6" else f
 }
 
-# ------------------------------------------------------------------ palettes and labels
+# ------------------------------------------------------------------ パレットとラベル
 .fr_pal <- read.csv(file.path(FR_ROOT, "style", "palettes.csv"),
                     stringsAsFactors = FALSE, encoding = "UTF-8")
 .fr_lab <- read.csv(file.path(FR_ROOT, "style", "labels.csv"),
@@ -64,13 +64,13 @@ fr_t <- function(key, lang) {
   }, character(1), USE.NAMES = FALSE)
 }
 
-# English level names are long and collide in narrow figures: break at the first space.
+# 英語の水準名は長く、幅の狭い図では重なる。最初の空白で改行する。
 fr_tick <- function(key, lang, wrap = FALSE) {
   s <- fr_t(key, lang)
   if (wrap && lang == "en") sub(" ", "\n", s, fixed = TRUE) else s
 }
 
-# Pre-blend with white instead of alpha, so grid lines and overlaps do not show through.
+# alpha ではなく白と事前に混ぜておく。こうするとグリッド線や重なりが透けて見えない。
 fr_opaque <- function(col, alpha) {
   m <- grDevices::col2rgb(col) / 255
   grDevices::rgb(t(1 - alpha + alpha * m))
@@ -81,13 +81,13 @@ fr_text_on <- function(fill) {
   ifelse(0.299 * m[1, ] + 0.587 * m[2, ] + 0.114 * m[3, ] < 0.55, "white", "black")
 }
 
-# ------------------------------------------------------------------ theme
+# ------------------------------------------------------------------ テーマ
 theme_fr <- function(lang, base_pt = FR_BASE_PT) {
   theme_minimal(base_family = fr_font(lang), base_size = base_pt) +
     theme(
       text               = element_text(colour = "black"),
       axis.text          = element_text(colour = "black", size = base_pt - 0.5),
-      axis.title.x       = element_text(margin = margin(t = 2.5)),   # Japanese titles sit tight otherwise
+      axis.title.x       = element_text(margin = margin(t = 2.5)),   # こうしないと日本語の軸タイトルが詰まる
       axis.title.y       = element_text(margin = margin(r = 2.5)),
       panel.grid.minor   = element_blank(),
       panel.grid.major.x = element_blank(),
@@ -107,8 +107,8 @@ theme_fr <- function(lang, base_pt = FR_BASE_PT) {
     )
 }
 
-# ------------------------------------------------------------------ statistics helpers
-# Cousineau-Morey within-participant CI (every participant in every cell).
+# ------------------------------------------------------------------ 統計の補助関数
+# Cousineau-Morey の参加者内 CI（全参加者が全セルにそろっている前提）。
 fr_within_ci <- function(d, id, cells, y, level = 0.95) {
   J <- nrow(distinct(d[cells]))
   d |>
@@ -123,12 +123,12 @@ fr_within_ci <- function(d, id, cells, y, level = 0.95) {
            lo = mean - half, hi = mean + half)
 }
 
-# ------------------------------------------------------------------ output
-# Use Cairo for both PDF and PNG. The default pdf() device measures text with
-# the PostScript font database, which has no Hiragino: labels are then sized
-# with a fallback font (wrong widths, overlapping text) and R writes Rplots.pdf.
-# Anything that measures text before drawing (ggplotGrob, grobWidth, patchwork,
-# cowplot's null device) must run on the same Cairo device.
+# ------------------------------------------------------------------ 出力
+# PDF も PNG も Cairo で書く。既定の pdf() デバイスは PostScript のフォント
+# データベースで文字幅を測るが、そこに Hiragino は無い。するとラベルは代替フォントで
+# 寸法が決まり（幅がずれ、文字が重なる）、R は Rplots.pdf も書き出す。
+# 描画前に文字幅を測る処理（ggplotGrob、grobWidth、patchwork、cowplot の null デバイス）は
+# すべて同じ Cairo デバイス上で動かすこと。
 fr_save <- function(p, name, lang, w_mm, h_mm) {
   pdf_dir <- file.path(FR_ROOT, "out", lang, "r")
   png_dir <- file.path(FR_ROOT, "gallery", lang, "r")

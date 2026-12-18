@@ -1,5 +1,5 @@
-# Interaction plot: means and within-participant CIs, one line per level.
-# Data: data/two_factor_within.csv. Open vs filled markers keep levels apart in greyscale.
+# 交互作用プロット：平均と参加者内 CI を水準ごとに 1 本の線で示す。
+# データ：data/two_factor_within.csv。白抜きと塗りつぶしのマーカーで、グレースケールでも水準を区別できる。
 here <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f)) dirname(normalizePath(f)) else getwd()

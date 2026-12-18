@@ -1,5 +1,5 @@
-# Grouped bars with within-participant 95% CIs (Cousineau-Morey), two-factor design.
-# Data: data/two_factor_within.csv (participant, factor_a, factor_b, value).
+# 2 要因計画のグループ化した棒グラフ。参加者内 95% CI（Cousineau-Morey）つき。
+# データ：data/two_factor_within.csv（participant, factor_a, factor_b, value）。
 here <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f)) dirname(normalizePath(f)) else getwd()
@@ -19,7 +19,7 @@ for (lang in fr_langs()) {
     scale_fill_manual(values = fr_opaque(fr_palette("contrast2"), 0.85),
                       labels = fr_t(B, lang), name = fr_t("factor_b", lang)) +
     scale_x_discrete(labels = fr_t(A, lang)) +
-    scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +   # bars start at 0, no gap
+    scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +   # 棒は 0 から始め、隙間を空けない
     labs(x = fr_t("factor_a", lang), y = fr_t("value", lang)) +
     theme_fr(lang) + theme(legend.justification = "right")
   fr_save(p, "03_bar_ci_two_factor", lang, FR_COL_MM, 55)

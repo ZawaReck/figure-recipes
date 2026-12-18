@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the synthetic datasets in data/.
+"""data/ の合成データセットを生成する。
 
-Everything here is made up with a fixed seed. The datasets exist to show the
-*shape* each kind of figure expects (see data/README.md); the numbers mean
-nothing. Re-running the script reproduces the same files.
+ここにあるものはすべて固定シードで作った架空のデータ。図の種類ごとに必要なデータの
+*形* を示すためのもので（data/README.md を参照）、数値自体に意味はない。
+再実行すると同じファイルが再現される。
 
     python tools/make_dummy_data.py
 """
@@ -24,19 +24,19 @@ def pid(i: int) -> str:
 
 
 def within_subject(rng, n=20):
-    """One continuous measure, every participant in every condition (long format)."""
+    """連続量の測定値 1 つ。全参加者が全条件に参加（long 形式）。"""
     conds = ["A", "B", "C", "D"]
     effect = {"A": 0.0, "B": 0.6, "C": 1.1, "D": 0.4}
     rows = []
     for i in range(1, n + 1):
-        base = rng.normal(5.0, 1.0)              # participants differ a lot ...
-        for c in conds:                          # ... conditions differ a little
+        base = rng.normal(5.0, 1.0)              # 参加者間の差は大きく ...
+        for c in conds:                          # ... 条件間の差は小さい
             rows.append((pid(i), c, round(base + effect[c] + rng.normal(0, 0.45), 2)))
     return pd.DataFrame(rows, columns=["participant", "condition", "score"])
 
 
 def between_groups(rng):
-    """Skewed positive values (e.g. a duration) in independent groups of unequal size."""
+    """右に歪んだ正の値（例：所要時間）。人数の異なる独立した群。"""
     rows = []
     k = 1
     for g, n, mu in [("G1", 24, 6.2), ("G2", 18, 6.45), ("G3", 21, 6.35)]:
@@ -47,7 +47,7 @@ def between_groups(rng):
 
 
 def two_factor_within(rng, n=18):
-    """Two within-participant factors (3 x 2), one continuous value per cell."""
+    """参加者内要因が 2 つ（3 x 2）。セルごとに連続値 1 つ。"""
     rows = []
     for i in range(1, n + 1):
         base = rng.normal(50, 8)
@@ -59,7 +59,7 @@ def two_factor_within(rng, n=18):
 
 
 def likert(rng, n=24):
-    """7-point items answered once per condition. 1 = disagree ... 7 = agree."""
+    """7 件法の項目に条件ごとに 1 回回答。1 = そう思わない ... 7 = そう思う。"""
     items = ["Q1", "Q2", "Q3", "Q4", "Q5"]
     shift = {"A": -0.8, "B": 0.0, "C": 0.9}
     rows = []
@@ -73,7 +73,7 @@ def likert(rng, n=24):
 
 
 def binary_trials(rng, n=16, trials=20):
-    """Correct / incorrect per trial; near the ceiling on purpose."""
+    """試行ごとの正誤。わざと天井付近にしてある。"""
     p = {"A": 0.95, "B": 0.90, "C": 0.82}
     rows = []
     for i in range(1, n + 1):
@@ -85,7 +85,7 @@ def binary_trials(rng, n=16, trials=20):
 
 
 def pre_post(rng, n=14):
-    """Two measurements per participant: before and after."""
+    """参加者ごとに 2 回の測定：事前と事後。"""
     rows = []
     for i in range(1, n + 1):
         pre = rng.normal(60, 10)
@@ -95,7 +95,7 @@ def pre_post(rng, n=14):
 
 
 def timeseries(rng, n=12):
-    """A signal sampled over time, several participants per condition, irregular sampling."""
+    """時間に沿って標本化した信号。条件ごとに複数の参加者、標本化の間隔は不規則。"""
     rows = []
     for c, amp in [("A", 1.0), ("B", 1.6)]:
         for i in range(1, n + 1):
@@ -107,7 +107,7 @@ def timeseries(rng, n=12):
 
 
 def scatter(rng, n=60):
-    """Two continuous measures per participant, two groups."""
+    """参加者ごとに連続量の測定値 2 つ、2 群。"""
     rows = []
     for i in range(1, n + 1):
         g = "G1" if i <= n // 2 else "G2"
@@ -118,7 +118,7 @@ def scatter(rng, n=60):
 
 
 def ranking(rng, n=20):
-    """Each participant ranks four options (1 = best). Every row set is a permutation."""
+    """各参加者が 4 つの選択肢に順位をつける（1 = 最良）。参加者ごとの行は必ず順列になる。"""
     opts = ["A", "B", "C", "D"]
     pref = np.array([0.2, 1.0, 0.6, -0.3])
     rows = []
@@ -131,7 +131,7 @@ def ranking(rng, n=20):
 
 
 def events(rng, n=4, length=30.0):
-    """Intervals on a time line: who was in which state from when to when."""
+    """時間軸上の区間：誰がいつからいつまでどの状態にあったか。"""
     states = ["state1", "state2", "state3"]
     rows = []
     for i in range(1, n + 1):
@@ -146,7 +146,7 @@ def events(rng, n=4, length=30.0):
 
 
 def signed_change(rng, n=18):
-    """A difference from a reference (0 = no change), which can be negative."""
+    """基準からの差（0 = 変化なし）。負にもなりうる。"""
     rows = []
     for i in range(1, n + 1):
         for c, mu in [("B", 0.8), ("C", -0.4), ("D", 0.1)]:
@@ -155,7 +155,7 @@ def signed_change(rng, n=18):
 
 
 def multi_measure(rng, n=40):
-    """Six measures per participant with some correlation (wide format)."""
+    """参加者ごとに互いにある程度相関する 6 つの測定値（wide 形式）。"""
     cov = np.array([
         [1.0, 0.6, 0.4, 0.1, -0.2, 0.0],
         [0.6, 1.0, 0.5, 0.0, -0.1, 0.1],
@@ -171,7 +171,7 @@ def multi_measure(rng, n=40):
 
 
 def counts(rng, n=20):
-    """A count per participant and condition (e.g. occurrences in a session)."""
+    """参加者・条件ごとの回数（例：1 セッション中の出現回数）。"""
     rows = []
     for i in range(1, n + 1):
         rate = rng.gamma(4, 1.5)
@@ -181,7 +181,7 @@ def counts(rng, n=20):
 
 
 def choices(rng, n=30):
-    """One categorical answer per participant per condition (composition)."""
+    """参加者・条件ごとにカテゴリの回答 1 つ（構成比）。"""
     cats = ["cat1", "cat2", "cat3", "other"]
     p = {"A": [0.5, 0.25, 0.15, 0.1], "B": [0.3, 0.35, 0.25, 0.1], "C": [0.15, 0.3, 0.45, 0.1]}
     rows = [(pid(i), c, rng.choice(cats, p=p[c])) for c in p for i in range(1, n + 1)]
@@ -209,7 +209,7 @@ GENERATORS = {
 def main() -> None:
     DATA.mkdir(exist_ok=True)
     for k, (name, gen) in enumerate(GENERATORS.items()):
-        rng = np.random.default_rng(SEED + k)   # one stream per file: adding a file changes no other
+        rng = np.random.default_rng(SEED + k)   # ファイルごとに乱数列を分ける。ファイルを追加しても他は変わらない
         df = gen(rng)
         df.to_csv(DATA / f"{name}.csv", index=False)
         print(f"data/{name}.csv  {len(df)} rows  {list(df.columns)}")

@@ -1,17 +1,17 @@
-"""Line with a band: a signal over time, averaged per condition.
+"""帯つきの折れ線: 時間に沿った信号を条件ごとに平均する。
 
-Data: data/timeseries.csv  (participant, condition, time_s, value), samples at
-irregular times.
+データ: data/timeseries.csv  (participant, condition, time_s, value)。サンプルの
+時刻は不規則。
 
-- Each participant is interpolated onto one common grid first (np.interp,
-  NaN outside the participant's own range), then averaged: averaging raw
-  samples would weight participants by how often they were sampled.
-- Grid points where fewer than 30 % of participants have data are dropped,
-  so the ends do not rest on one or two people.
-- Band = 95 % CI of the mean across participants. A 10-90th percentile band
-  is the alternative when the spread itself is of interest (change BAND).
-- The pale bands fail a CVD check on their own (lightening shrinks colour
-  differences), so the lines also differ in line style.
+- まず各参加者を 1 つの共通グリッドに補間し（np.interp。その参加者自身の範囲外は
+  NaN）、それから平均する。生のサンプルを平均すると、サンプル数の多い参加者ほど
+  重みが大きくなってしまう。
+- データを持つ参加者が 30% 未満のグリッド点は捨てる。両端が 1〜2 人だけに
+  頼らないようにするため。
+- 帯 = 参加者間の平均の 95% CI。ばらつきそのものに関心があるときは、
+  10〜90 パーセンタイルの帯を代わりに使う（BAND を変える）。
+- 淡い帯だけでは CVD チェックに通らない（淡くすると色の差が縮む）ので、
+  線種も変える。
 """
 import warnings
 
@@ -22,7 +22,7 @@ import figstyle as fs
 
 ORDER = ["A", "B"]
 STYLES = ["-", (0, (4, 1.5))]
-BAND = "ci"          # "ci" or "pct"
+BAND = "ci"          # "ci" または "pct"
 MIN_SHARE = 0.3
 
 
@@ -44,7 +44,7 @@ def draw(lang):
     fs.grid_y(ax)
     for c, col, ls in zip(ORDER, pal, STYLES):
         v = grid_values(df[df.condition == c], grid)
-        warnings.filterwarnings("ignore", category=RuntimeWarning)   # all-NaN / n=1 columns at the edges
+        warnings.filterwarnings("ignore", category=RuntimeWarning)   # 両端の全 NaN / n=1 の列
         n = np.sum(~np.isnan(v), axis=0)
         ok = n >= MIN_SHARE * v.shape[0]
         m = np.where(ok, np.nanmean(np.where(ok, v, 0), axis=0), np.nan)

@@ -43,7 +43,7 @@ see [fonts](docs/en/fonts.md).
 ## Which chart?
 
 ```bash
-python tools/suggest_chart.py data/within_subject.csv --y score --x condition
+python tools/suggest_chart.py data/within_subject.csv --y score --x condition --lang en
 # Recommended: 01_box_within  -  Box + points + lines, within-participant
 #   Alternative: 04_interaction  -  Interaction plot (means + CI lines)
 # Why:
@@ -56,7 +56,7 @@ The rules behind it, and when to overrule it: [choosing a chart](docs/en/choosin
 ## Is my palette colour-blind safe?
 
 ```bash
-python tools/colorcheck.py "#E69F00,#56B4E9,#009E73" --preview check.png
+python tools/colorcheck.py "#E69F00,#56B4E9,#009E73" --preview check.png --lang en
 ```
 
 What it measures, the thresholds, and what to do when a pair fails:

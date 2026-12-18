@@ -1,12 +1,12 @@
-"""Distribution of one measure per group: overlaid step histograms.
+"""群ごとの 1 指標の分布: 重ねたステップ型ヒストグラム。
 
-Data: data/between_groups.csv  (participant, group, time_ms).
+データ: data/between_groups.csv  (participant, group, time_ms)。
 
-- Step (outline) histograms overlap without hiding each other; filled ones do not.
-- Shared bin edges, chosen once from all data, so the groups are comparable.
-- Percent of the group on the y axis because the groups are of different size
-  (density would work too, but its units, 1/ms, are hard to read).
-- Line styles differ as well as colours.
+- ステップ型（輪郭のみ）のヒストグラムは重ねても互いを隠さない。塗りつぶし型は隠す。
+- ビンの境界は全データから一度だけ決めて共有し、群どうしを比較できるようにする。
+- 群の大きさが異なるので、y 軸は群内の割合（%）にする（密度でもよいが、その単位
+  1/ms は読み取りにくい）。
+- 色だけでなく線種も変える。
 """
 import numpy as np
 import pandas as pd

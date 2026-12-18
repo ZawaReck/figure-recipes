@@ -11,8 +11,8 @@
 `tools/suggest_chart.py` は、下の規則を CSV に当てはめて、推奨するレシピとその理由を出力します。
 
 ```bash
-python tools/suggest_chart.py data/within_subject.csv --y score --x condition --lang ja
-python tools/suggest_chart.py my.csv --y rt --x cond --id subj --lang ja
+python tools/suggest_chart.py data/within_subject.csv --y score --x condition
+python tools/suggest_chart.py my.csv --y rt --x cond --id subj
 ```
 
 出力は最初の見立てにすぎません。理由を読んだうえで、答えたい問いに合わなければ別の図を選んでください。

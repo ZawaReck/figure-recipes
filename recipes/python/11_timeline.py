@@ -1,11 +1,11 @@
-"""Timeline of intervals: which state each participant was in, and when.
+"""区間のタイムライン: 各参加者がいつ、どの状態にあったか。
 
-Data: data/events.csv  (participant, state, start_s, end_s).
+データ: data/events.csv  (participant, state, start_s, end_s)。
 
-- One row per participant, intervals drawn with broken_barh.
-- State 1 (the most common, the "background" state) is light grey so the
-  rarer states stand out; the rarer states get distinct hues *and* one of them
-  a hatch, so they survive greyscale.
+- 参加者ごとに 1 行。区間は broken_barh で描く。
+- 状態 1（もっとも多い「背景」の状態）は薄い灰色にし、まれな状態を目立たせる。
+  まれな状態には異なる色相を与え、*さらに*そのうち 1 つにハッチをかけて、
+  グレースケールでも見分けられるようにする。
 """
 import pandas as pd
 from matplotlib.patches import Patch

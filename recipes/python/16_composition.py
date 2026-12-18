@@ -1,10 +1,9 @@
-"""Composition of a categorical answer: 100 % stacked bars per condition.
+"""カテゴリ回答の構成比: 条件ごとの 100% 積み上げ棒グラフ。
 
-Data: data/choices.csv  (participant, condition, choice).
+データ: data/choices.csv  (participant, condition, choice)。
 
-- One bar per condition, segments in a fixed category order with "Other"
-  last and in grey.
-- Shares are printed in segments that are wide enough; n is under each bar.
+- 条件ごとに 1 本の棒。区画はカテゴリの固定順に並べ、「その他」は最後に灰色で置く。
+- 十分な幅のある区画には割合を書き、各棒の下に n を書く。
 """
 import pandas as pd
 from matplotlib.patches import Patch

@@ -1,11 +1,11 @@
-"""Signed change from a reference: mean point +- SD, with a line at zero.
+"""基準からの符号つき変化: 平均の点 +- SD と、ゼロの線。
 
-Data: data/signed_change.csv  (participant, condition, delta).
+データ: data/signed_change.csv  (participant, condition, delta)。
 
-- A bar from zero would suggest a quantity of "amount"; for a signed
-  difference a point with an interval is clearer.
-- Zero is a dashed reference line, and the negative side is shown in full.
-- Individual values are drawn faintly beside the mean.
+- ゼロから伸びる棒は「量」を表すように見えてしまう。符号つきの差には、区間つきの
+  点のほうがわかりやすい。
+- ゼロは破線の参照線にし、負の側も省略せずに見せる。
+- 個々の値は平均の横に淡く描く。
 """
 import numpy as np
 import pandas as pd

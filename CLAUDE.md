@@ -1,7 +1,22 @@
 # CLAUDE.md
 
 Claude Code がこのリポジトリで作業するときの手引きです。
-(Guidance for Claude Code. Reply in the language the user writes in; the repository supports Japanese and English equally.)
+(Guidance for Claude Code. The base language of this repository is Japanese; see "言語" below. Reply to the user in the language they write in.)
+
+## 言語
+
+このリポジトリの基本言語は日本語です。英語は、海外の利用者のための副の言語として保ちます。
+
+| 対象 | 言語 |
+|---|---|
+| README・ドキュメント | 日本語が正本（`README.md`、`docs/ja/`）。英語版（`README.en.md`、`docs/en/`）は内容を同期して保つ |
+| コードのコメント・docstring・CLI のヘルプ | 日本語 |
+| 識別子（関数名・変数名・列名・ファイル名・ラベルのキー） | 英語 |
+| ツールの出力 | 既定は日本語、`--lang en` で英語 |
+| 図の文字 | 日英の両方を出力（`--lang both` が既定）。`style/labels.csv` の en・ja 列を必ず両方埋める |
+| コミットメッセージ・Issue・PR | 日本語 |
+
+日本語の表記は、句読点に「、」「。」、日本語の括弧書きに全角の（）を使い、和文と欧文・数字の間には半角スペースを入れます（「条件 A」「95% CI」）。「被験者」ではなく「参加者」を使います。
 
 ## このリポジトリは何か
 
@@ -27,9 +42,11 @@ make gallery                 # README.md / README.en.md のギャラリー表を
 .venv/bin/python recipes/python/01_box_within.py --lang ja    # 1 本だけ（リポジトリ直下から実行可）
 Rscript recipes/r/01_box_within.R --lang=en                   # R は --lang= の形
 
-.venv/bin/python tools/suggest_chart.py data/likert.csv --y response --x condition item --lang ja
-.venv/bin/python tools/colorcheck.py "#E69F00,#56B4E9,#009E73" --preview /tmp/check.png
+.venv/bin/python tools/suggest_chart.py data/likert.csv --y response --x condition item   # 英語は --lang en
+.venv/bin/python tools/colorcheck.py "#E69F00,#56B4E9,#009E73" --preview /tmp/check.png  # 英語は --lang en
 ```
+
+R の PNG は、コードを変えていなくても、まれに別のレイアウトで描き直されることがあります（macOS の Cairo で確認。埋め込みフォントは同じ W4 で、原因は特定できていません）。`make all` のあとに、変更していないレシピの `gallery/*/r/*.png` が差分に出たら、`git checkout -- <file>` で戻し、コミットに含めないでください。
 
 テストスイートや linter はありません。変更の確認は「レシピを実行し、出力した PNG を目で見る」ことです。図を変えたら、必ず `gallery/` の PNG を開いて**日英の両方**を確認してください。英語の水準名は長く、日本語では起きない重なりが出ます。
 
@@ -86,7 +103,7 @@ out/<lang>/<python|r>/*.pdf       論文用の PDF（コミットしない）
 ## 利用者のデータで図を作るとき
 
 1. データの形（ロング形式か、参加者 ID の列、測定値の列、要因の列）を確かめます。ワイド形式なら、まずロング形式に変換します（`multi_measure.csv` のような指標間の相関を見る場合を除く）。
-2. `tools/suggest_chart.py <csv> --y <測定値> --x <要因...> [--id <参加者ID>] --lang ja` を実行し、推薦と理由を利用者に示します。推薦は最初の見立てにすぎません。利用者の問い（例：交互作用を見たい）に合わなければ、`choosing-a-chart.md` の「選び方を変えるべき場合」に沿って別の図を提案します。
+2. `tools/suggest_chart.py <csv> --y <測定値> --x <要因...> [--id <参加者ID>]` を実行し、推薦と理由を利用者に示します。推薦は最初の見立てにすぎません。利用者の問い（例：交互作用を見たい）に合わなければ、`choosing-a-chart.md` の「選び方を変えるべき場合」に沿って別の図を提案します。
 3. 近いレシピを利用者のプロジェクトにコピーし、`figstyle.py` / `theme.R` と `style/` も一緒にコピーします。列名・`ORDER`・`labels.csv` のキーを利用者のデータに合わせます。
 4. 色を変えたいと言われたら、変更後の組を `colorcheck.py` に通してから使います。
 
@@ -103,6 +120,5 @@ out/<lang>/<python|r>/*.pdf       論文用の PDF（コミットしない）
 
 ## ドキュメントを変えるとき
 
-- `docs/en/` と `docs/ja/` は同じ内容を保ちます。片方を変えたら、もう片方も変えます。README も同様です（`README.md` が日本語、`README.en.md` が英語）。
+- 日本語版（`docs/ja/`、`README.md`）を先に書き、英語版（`docs/en/`、`README.en.md`）を同じ内容にそろえます。片方だけを変えたままにしないでください。
 - README のギャラリー表は `<!-- gallery:start -->` と `<!-- gallery:end -->` の間を `make gallery` が書き換えます。手で編集しないでください。
-- 日本語の文書では「参加者」を使い、「被験者」は使いません。

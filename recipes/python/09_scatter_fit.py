@@ -1,10 +1,10 @@
-"""Scatter plot of two continuous measures, with a fitted line and its CI per group.
+"""2 つの連続量の散布図。群ごとに回帰直線とその CI を描く。
 
-Data: data/scatter.csv  (participant, group, x, y).
+データ: data/scatter.csv  (participant, group, x, y)。
 
-- Different markers as well as colours, so groups survive greyscale and CVD.
-- The fit is drawn only over the range of the data (no extrapolation).
-- r and n go in the legend label, not as free text on the plot.
+- 色だけでなくマーカーも変え、グレースケールや CVD でも群を見分けられるようにする。
+- 回帰直線はデータの範囲内にだけ描く（外挿しない）。
+- r と n は図中に自由に置くテキストではなく、凡例のラベルに入れる。
 """
 import numpy as np
 import pandas as pd

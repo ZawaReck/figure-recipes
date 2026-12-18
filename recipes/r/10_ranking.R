@@ -1,5 +1,5 @@
-# Rankings: how many participants put each option at each rank (rank 1 on the left).
-# Data: data/ranking.csv (participant, option, rank). Options sorted by mean rank.
+# 順位：各選択肢を各順位に置いた参加者の人数（1 位が左）。
+# データ：data/ranking.csv（participant, option, rank）。選択肢は平均順位で並べる。
 here <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f)) dirname(normalizePath(f)) else getwd()
@@ -31,6 +31,6 @@ for (lang in fr_langs()) {
     theme_fr(lang) +
     theme(panel.grid.major.y = element_blank(), axis.line.y = element_blank(),
           axis.ticks.y = element_blank(), legend.justification = "center",
-          plot.margin = margin(2, 6, 2, 2))   # room for the last x label when expand = 0
+          plot.margin = margin(2, 6, 2, 2))   # expand = 0 のとき、x 軸の最後のラベルが収まる余白
   fr_save(p, "10_ranking", lang, FR_COL_MM, 42)
 }

@@ -1,5 +1,5 @@
-# Slopegraph: one grey line per participant, the mean in colour, the mean change labelled.
-# Data: data/pre_post.csv (participant, time, value).
+# スロープグラフ：参加者ごとに灰色の線を 1 本、平均は色つきで、平均の変化量をラベルで示す。
+# データ：data/pre_post.csv（participant, time, value）。
 here <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f)) dirname(normalizePath(f)) else getwd()

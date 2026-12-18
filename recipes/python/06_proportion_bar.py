@@ -1,14 +1,12 @@
-"""Proportion correct near the ceiling: bars with SD, value printed in the bar.
+"""天井付近の正答率: SD つきの棒グラフ。値を棒の中に書く。
 
-Data: data/binary_trials.csv  (participant, condition, trial, correct 0/1).
+データ: data/binary_trials.csv  (participant, condition, trial, correct 0/1)。
 
-- Aggregate to one proportion per participant and condition first; the
-  participant is the unit, not the trial.
-- Near 100 % a CI is often thinner than the line, so SD across participants is
-  drawn instead (say so in the caption). The part above 100 % is allowed to
-  show (clip_on=False) rather than being cut silently.
-- The percentage is written inside the bar, rotated, in black or white
-  depending on the fill.
+- まず参加者 × 条件ごとに 1 つの割合に集計する。単位は試行ではなく参加者である。
+- 100% 付近では CI が線より細くなることが多いので、代わりに参加者間の SD を描く
+  （キャプションにその旨を書く）。100% を超える部分は黙って切らずに、
+  表示させる（clip_on=False）。
+- 割合は棒の中に回転させて書き、塗りに応じて黒または白にする。
 """
 import pandas as pd
 from matplotlib.ticker import PercentFormatter

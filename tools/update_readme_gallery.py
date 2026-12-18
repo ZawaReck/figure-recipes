@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Rewrite the gallery tables in README.md (Japanese) and README.en.md (English) from gallery/.
+"""gallery/ をもとに README.md（日本語）と README.en.md（英語）のギャラリー表を書き直す。
 
-The tables sit between <!-- gallery:start --> and <!-- gallery:end -->.
-Run it after adding or renaming a recipe (make gallery does).
+表は <!-- gallery:start --> と <!-- gallery:end --> の間にある。
+レシピを追加・改名したあとに実行する（make gallery でも実行される）。
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def table(lang: str) -> str:
         cells = []
         for eng, ext in (("python", "py"), ("r", "R")):
             has_png = (ROOT / "gallery" / lang / eng / f"{n}.png").exists()
-            # a script may write several figures: 05_likert.py -> 05_likert_diverging.png
+            # 1 つのスクリプトが複数の図を書くことがある：05_likert.py -> 05_likert_diverging.png
             script = next((q for q in sorted((ROOT / "recipes" / eng).glob(f"*.{ext}"))
                            if n == q.stem or n.startswith(q.stem + "_")), None)
             cells.append(f"[`{script.name}`](recipes/{eng}/{script.name})" if has_png and script else "–")

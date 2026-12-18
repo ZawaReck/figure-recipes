@@ -1,6 +1,6 @@
-# Timeline of intervals per participant (geom_rect). The common state is grey;
-# the rarer ones get hue, and the box outline keeps adjacent intervals apart.
-# Data: data/events.csv (participant, state, start_s, end_s).
+# 参加者ごとの区間のタイムライン（geom_rect）。よく出る状態は灰色にし、
+# 少ない状態に色相を割り当てる。枠線で隣り合う区間を区別する。
+# データ：data/events.csv（participant, state, start_s, end_s）。
 here <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f)) dirname(normalizePath(f)) else getwd()

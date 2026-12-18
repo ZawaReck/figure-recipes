@@ -1,13 +1,13 @@
-"""Correlation matrix as a heat map (lower triangle).
+"""相関行列のヒートマップ（下三角）。
 
-Data: data/multi_measure.csv  (participant, m1 ... m6) - wide format.
+データ: data/multi_measure.csv  (participant, m1 ... m6) - wide 形式。
 
-- A diverging colour map centred on 0 with fixed limits -1..1, so the same
-  colour always means the same r.
-- Only the lower triangle: the upper one repeats it.
-- Values are printed in the cells, in black or white depending on the fill.
-- The colour map (RdBu-like, blue-white-red) is CVD-safe; rainbow maps
-  (jet) are not, and they also invent boundaries.
+- 0 を中心とし、範囲を -1..1 に固定した発散型カラーマップ。同じ色が常に同じ r を
+  表す。
+- 下三角だけを描く。上三角は同じ内容の繰り返しである。
+- 値はセルの中に、塗りに応じて黒または白で書く。
+- このカラーマップ（RdBu 風、青-白-赤）は CVD セーフである。虹色のカラーマップ
+  （jet）はそうではなく、しかも存在しない境界を作り出す。
 """
 import numpy as np
 import pandas as pd

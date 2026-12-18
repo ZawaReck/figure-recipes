@@ -1,12 +1,12 @@
-"""Interaction plot: means and within-participant CIs, one line per level.
+"""交互作用図: 平均と参加者内 CI を、水準ごとに 1 本の線で描く。
 
-Data: data/two_factor_within.csv  (participant, factor_a, factor_b, value).
+データ: data/two_factor_within.csv  (participant, factor_a, factor_b, value)。
 
-- Use when the question is whether the effect of one factor depends on the
-  other: non-parallel lines are the interaction.
-- The y axis does not need to start at zero (no bars).
-- Lines are dodged a little so the error bars do not hide each other.
-- Different markers (circle / square) keep the levels apart in greyscale.
+- 一方の要因の効果がもう一方に依存するかを問うときに使う。平行でない線が
+  交互作用である。
+- 棒ではないので、y 軸はゼロから始めなくてよい。
+- エラーバーが互いに隠れないよう、線を少し横にずらす。
+- マーカーを変える（丸 / 四角）ことで、グレースケールでも水準を見分けられる。
 """
 import numpy as np
 import pandas as pd

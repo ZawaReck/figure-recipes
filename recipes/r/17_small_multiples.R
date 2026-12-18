@@ -1,6 +1,6 @@
-# Small multiples: one panel per participant, values across conditions.
-# Data: data/within_subject.csv. Free y scales show each person's pattern;
-# say "panel ranges differ" in the caption when you use them.
+# 小さな多数パネル：参加者ごとに 1 パネル、条件をまたいだ値を示す。
+# データ：data/within_subject.csv。y 軸を自由にすると一人ひとりのパターンが見える。
+# その場合はキャプションに「パネルごとに範囲が異なる」と書く。
 here <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f)) dirname(normalizePath(f)) else getwd()
@@ -19,7 +19,7 @@ for (lang in fr_langs()) {
     geom_point(aes(fill = condition), shape = 21, size = 1.2, stroke = 0.2) +
     facet_wrap(~ participant, ncol = 4, scales = "free_y") +
     scale_fill_manual(values = pal, labels = fr_t(ORDER, lang), name = NULL) +
-    scale_x_discrete(labels = NULL) +     # levels in the legend, not repeated on 12 axes
+    scale_x_discrete(labels = NULL) +     # 水準は凡例に示し、12 個の軸で繰り返さない
     scale_y_continuous(breaks = scales::breaks_pretty(n = 3)) +
     labs(x = NULL, y = fr_t("score", lang)) +
     guides(fill = guide_legend(override.aes = list(size = 2))) +

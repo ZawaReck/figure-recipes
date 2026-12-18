@@ -1,5 +1,5 @@
-# Scatter with per-group linear fit and 95% CI; markers differ as well as colours.
-# Data: data/scatter.csv (participant, group, x, y).
+# 群ごとの回帰直線と 95% CI つき散布図。色だけでなくマーカーの形も変える。
+# データ：data/scatter.csv（participant, group, x, y）。
 here <- local({
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
   if (length(f)) dirname(normalizePath(f)) else getwd()
@@ -13,7 +13,7 @@ for (lang in fr_langs()) {
   lab <- sprintf("%s (r = %.2f, n = %d)", fr_t(st$group, lang), st$r, st$n)
   pal <- setNames(fr_palette("contrast2"), st$group)
   p <- ggplot(d, aes(x, y, colour = group, fill = group, shape = group)) +
-    geom_smooth(method = "lm", formula = y ~ x, linewidth = 0.5) +       # only over the data range
+    geom_smooth(method = "lm", formula = y ~ x, linewidth = 0.5) +       # データのある範囲だけ
     geom_point(size = 1.2, colour = "black", stroke = 0.2) +
     scale_colour_manual(values = pal, labels = lab, name = NULL) +
     scale_fill_manual(values = pal, labels = lab, name = NULL) +

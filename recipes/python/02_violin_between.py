@@ -1,12 +1,12 @@
-"""Violin + box + points for independent groups, on a log axis.
+"""独立した群のバイオリン + 箱 + 点。対数軸で描く。
 
-Data: data/between_groups.csv  (participant, group, time_ms) - one row per
-participant, groups of unequal size, right-skewed values.
+データ: data/between_groups.csv  (participant, group, time_ms) - 1 参加者 1 行。
+群の大きさは不ぞろいで、値は右に歪んでいる。
 
-- Skewed positive values (durations, response times) are drawn on a log axis;
-  the same transform you used in the analysis should be the one on the axis.
-- No lines between points: the groups are different people.
-- n is written under each group because group sizes differ.
+- 歪んだ正の値（持続時間、反応時間）は対数軸で描く。軸の変換は分析で使った
+  変換と同じにする。
+- 点の間に線は引かない。群ごとに別の人だから。
+- 群の大きさが異なるので、各群の下に n を書く。
 """
 import numpy as np
 import pandas as pd
@@ -21,7 +21,7 @@ def draw(lang):
     fs.setup(lang)
     df = pd.read_csv(fs.DATA / "between_groups.csv")
     pal = fs.palette("okabe_ito", 8)
-    pal = [pal[4], pal[0], pal[2]]          # blue, orange, green
+    pal = [pal[4], pal[0], pal[2]]          # 青、橙、緑
     fig, ax = fs.plt.subplots(figsize=(fs.COL_W, 2.0))
     fs.grid_y(ax)
     data = [np.log10(df.loc[df.group == g, "time_ms"]) for g in ORDER]
